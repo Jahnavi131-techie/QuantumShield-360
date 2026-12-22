@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuantumShield 360 – Sovereign Intelligence Edition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { background: #070709; color: #f5f2eb; font-family: 'Segoe UI', system-ui, sans-serif; }
+    .gold-text { color: #d4af37; }
+    .gold-border { border: 1px solid rgba(212, 175, 55, 0.35); }
+    .card { background: linear-gradient(145deg, #111116, #0d0d11); border: 1px solid rgba(212, 175, 55, 0.22); border-radius: 14px; }
+    .tab-btn { transition: all 0.2s; }
+    .tab-active { background: rgba(212, 175, 55, 0.16); color: #f6d365; border: 1px solid rgba(212, 175, 55, 0.6); }
+    .tab-idle { background: #141419; color: #9ca3af; border: 1px solid #27272a; }
+    .tab-idle:hover { color: #e5e7eb; border-color: rgba(212, 175, 55, 0.35); }
+  </style>
+</head>
+<body class="min-h-screen p-4 md:p-6">
+  <div class="max-w-7xl mx-auto space-y-5">
+
+    <!-- Header -->
+    <header class="card p-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/15 gold-border flex items-center justify-center gold-text font-black text-lg">QS</div>
+        <div>
+          <h1 class="text-xl md:text-2xl font-bold gold-text tracking-wide">QUANTUMSHIELD 360</h1>
+          <p class="text-[11px] text-gray-400">Sovereign Intelligence Edition • BB84 + HKDF + AES-256-GCM • SHA3-256 Hash-Chained Vault</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="capBadge" class="px-3 py-1 text-xs rounded-full bg-amber-950/60 gold-text gold-border">Loading...</span>
+        <a href="/api/dataset/csv" class="px-3 py-1.5 text-xs rounded-lg bg-zinc-800 hover:bg-zinc-700 gold-border text-gray-200 font-medium">Export CSV</a>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex flex-wrap gap-2">
+      <button onclick="switchTab('soc')" id="btn-soc" class="tab-btn tab-active px-4 py-2 rounded-lg text-xs font-semibold">Executive SOC</button>
+      <button onclick="switchTab('twin')" id="btn-twin" class="tab-btn tab-idle px-4 py-2 rounded-lg text-xs font-semibold">Live Digital Twin</button>
+      <button onclick="switchTab('bb84')" id="btn-bb84" class="tab-btn tab-idle px-4 py-2 rounded-lg text-xs font-semibold">BB84 Explorer</button>
+      <button onclick="switchTab('bench')" id="btn-bench" class="tab-btn tab-idle px-4 py-2 rounded-lg text-xs font-semibold">Benchmark Lab</button>
+      <button onclick="switchTab('vault')" id="btn-vault" class="tab-btn tab-idle px-4 py-2 rounded-lg text-xs font-semibold">Hindsight Vault</button>
+    </nav>
+
+    <!-- Alert Toast -->
+    <div id="alertToast" class="hidden p-4 rounded-xl border border-red-500/60 bg-red-950/75 text-red-100 text-sm font-medium"></div>
+
+    <!-- TAB 1: EXECUTIVE SOC -->
+    <div id="tab-soc" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <!-- Transmission Console -->
+      <section class="card p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold gold-text uppercase tracking-wider">Transmission Console</h2>
+          <span class="text-[10px] text-gray-500">SIMULATED FIBER</span>
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Banking Payload</label>
+          <input id="msgInput" type="text" value="RTGS Settlement: ₹25,00,000 | HDFC -> SBI"
+            class="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-sm focus:outline-none focus:border-amber-500" />
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Qubits: <span id="qubitVal" class="gold-text font-bold">64</span></label>
+          <input id="qubitSlider" type="range" min="16" max="256" step="8" value="64" class="w-full accent-amber-500"
+            oninput="document.getElementById('qubitVal').textContent=this.value" />
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Channel Noise: <span id="noiseVal" class="gold-text font-bold">0%</span></label>
+          <input id="noiseSlider" type="range" min="0" max="20" step="1" value="0" class="w-full accent-amber-500"
+            oninput="document.getElementById('noiseVal').textContent=this.value+'%'" />
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Eve Intercept Probability: <span id="eveVal" class="text-red-400 font-bold">0%</span></label>
+          <input id="eveSlider" type="range" min="0" max="100" step="10" value="0" class="w-full accent-red-500"
+            oninput="document.getElementById('eveVal').textContent=this.value+'%'" />
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Reproducible Seed (optional)</label>
+          <input id="seedInput" type="number" placeholder="e.g. 42"
+            class="w-full px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-xs focus:outline-none focus:border-amber-500" />
+        </div>
+        <label class="flex items-center gap-2 text-xs text-gray-300 cursor-pointer">
+          <input id="autoRotate" type="checkbox" checked class="accent-amber-500" />
+          Auto-Rotate Hybrid Key on QBER Breach
+        </label>
+        <button onclick="executeTransmit()"
+          class="w-full py-2.5 rounded-lg bg-gradient-to-r from-amber-600 to-yellow-500 hover:from-amber-500 hover:to-yellow-400 text-black font-bold text-sm transition shadow-lg">
+          Execute Settlement
+        </button>
+      </section>
+
+      <!-- Telemetry & Chart -->
+      <section class="card p-5 lg:col-span-2 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold gold-text uppercase tracking-wider">Optical Channel Telemetry</h2>
+          <span id="statusBadge" class="px-3 py-1 text-xs rounded-full bg-emerald-950 text-emerald-300 border border-emerald-500/40">IDLE</span>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
+          <div class="p-3 rounded-xl bg-zinc-900/90 border border-zinc-800">
+            <div class="text-[10px] text-gray-400 uppercase">QBER %</div>
+            <div id="qberStat" class="text-2xl font-bold gold-text">0.0%</div>
+          </div>
+          <div class="p-3 rounded-xl bg-zinc-900/90 border border-zinc-800">
+            <div class="text-[10px] text-gray-400 uppercase">Sifted Bits</div>
+            <div id="siftedStat" class="text-2xl font-bold text-emerald-400">0</div>
+          </div>
+          <div class="p-3 rounded-xl bg-zinc-900/90 border border-zinc-800">
+            <div class="text-[10px] text-gray-400 uppercase">Risk Score</div>
+            <div id="riskStat" class="text-2xl font-bold text-amber-300">0 / 100</div>
+          </div>
+          <div class="p-3 rounded-xl bg-zinc-900/90 border border-zinc-800">
+            <div class="text-[10px] text-gray-400 uppercase">Active Key FP</div>
+            <div id="fpStat" class="text-xs font-mono font-bold text-gray-200 mt-2">—</div>
+          </div>
+        </div>
+
+        <div class="h-48">
+          <canvas id="qberChart"></canvas>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="p-3 rounded-xl bg-zinc-900/90 border border-zinc-800">
+            <div class="text-gray-400 mb-1">AES-256-GCM Ciphertext</div>
+            <div id="ctBox" class="font-mono text-amber-200 break-all">—</div>
+          </div>
+          <div class="p-3 rounded-xl bg-zinc-900/90 border border-zinc-800">
+            <div class="text-gray-400 mb-1">Decrypted Payload & Integrity</div>
+            <div id="ptBox" class="text-emerald-300 font-semibold">—</div>
+            <div id="verdictBox" class="text-gray-400 mt-1"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 2: LIVE DIGITAL TWIN -->
+    <div id="tab-twin" class="hidden card p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold gold-text uppercase tracking-wider">Quantum Digital Twin (Alice → Eve → Bob)</h2>
+          <p class="text-xs text-gray-400">Live animated optical fiber visualization driven directly by backend photon states.</p>
+        </div>
+        <button onclick="replayFiber()" class="px-4 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-black font-bold text-xs">Replay Photon Stream</button>
+      </div>
+      <div class="rounded-xl overflow-hidden border border-zinc-800 bg-black">
+        <canvas id="fiberCanvas" width="1100" height="260" class="w-full h-64"></canvas>
+      </div>
+      <div class="grid grid-cols-3 gap-3 text-center text-xs">
+        <div class="p-3 rounded-lg bg-zinc-900 border border-emerald-500/30"><span class="text-emerald-400 font-bold">ALICE (Sender)</span><div class="text-gray-400 mt-1">Prepares random bits & +/× bases</div></div>
+        <div class="p-3 rounded-lg bg-zinc-900 border border-red-500/30"><span class="text-red-400 font-bold">EVE (Intercept Node)</span><div class="text-gray-400 mt-1">Disturbs states if active</div></div>
+        <div class="p-3 rounded-lg bg-zinc-900 border border-amber-500/30"><span class="gold-text font-bold">BOB (Receiver)</span><div class="text-gray-400 mt-1">Measures photons & calculates QBER</div></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: BB84 EXPLORER -->
+    <div id="tab-bb84" class="hidden card p-5 space-y-3 overflow-x-auto">
+      <h2 class="text-sm font-bold gold-text uppercase tracking-wider">BB84 Photon-by-Photon Protocol Explorer</h2>
+      <p class="text-xs text-gray-400">Shows the latest run from <code>core/bb84_engine.py</code> (first 40 photons).</p>
+      <table class="w-full text-left text-xs font-mono">
+        <thead class="text-gray-400 border-b border-zinc-800">
+          <tr>
+            <th class="py-2 pr-3">#</th><th class="py-2 pr-3">Alice Bit</th><th class="py-2 pr-3">Basis</th>
+            <th class="py-2 pr-3">Photon</th><th class="py-2 pr-3">Eve</th><th class="py-2 pr-3">Noise</th>
+            <th class="py-2 pr-3">Bob Basis</th><th class="py-2 pr-3">Bob Bit</th><th class="py-2">Match</th>
+          </tr>
+        </thead>
+        <tbody id="photonBody" class="divide-y divide-zinc-800/60">
+          <tr><td colspan="9" class="py-6 text-center text-gray-500">Run a settlement on Executive SOC to inspect photons.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- TAB 4: BENCHMARK LAB -->
+    <div id="tab-bench" class="hidden card p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-bold gold-text uppercase tracking-wider">Cryptographic Benchmarking Laboratory</h2>
+          <p class="text-xs text-gray-400">Compares simulated BB84 execution, KEM stub/liboqs, and HKDF hybrid derivation latency.</p>
+        </div>
+        <button onclick="runBench()" class="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-black font-bold text-xs">Run 10-Trial Benchmark</button>
+      </div>
+      <div id="benchResult" class="text-xs text-gray-300 p-3 rounded-lg bg-zinc-900 border border-zinc-800">Click "Run 10-Trial Benchmark" to execute timed software tests.</div>
+      <div class="h-56">
+        <canvas id="benchChart"></canvas>
+      </div>
+    </div>
+
+    <!-- TAB 5: HINDSIGHT VAULT -->
+    <div id="tab-vault" class="hidden card p-5 space-y-4 overflow-x-auto">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-bold gold-text uppercase tracking-wider">Sovereign Hindsight Audit Vault (SHA3-256 Hash-Chained)</h2>
+          <p id="vaultStatus" class="text-xs text-gray-400">Encrypted ciphertext storage with linked row hashes.</p>
+        </div>
+        <button onclick="verifyVault()" class="px-4 py-2 rounded-lg bg-emerald-800/70 hover:bg-emerald-700 border border-emerald-500/50 text-xs font-bold text-emerald-100">Verify Audit Chain</button>
+      </div>
+      <table class="w-full text-left text-xs">
+        <thead class="text-gray-400 border-b border-zinc-800">
+          <tr>
+            <th class="py-2 pr-3">Time</th><th class="py-2 pr-3">Session</th><th class="py-2 pr-3">QBER</th>
+            <th class="py-2 pr-3">Noise/Eve</th><th class="py-2 pr-3">Risk</th><th class="py-2 pr-3">Status</th>
+            <th class="py-2 pr-3">Key FP</th><th class="py-2">Row Hash</th>
+          </tr>
+        </thead>
+        <tbody id="vaultBody" class="divide-y divide-zinc-800/60 font-mono"></tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <script>
+    let latestLogs = [];
+    let animId = null;
+
+    function switchTab(name) {
+      ["soc", "twin", "bb84", "bench", "vault"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
+        const btn = document.getElementById("btn-" + t);
+        btn.className = "tab-btn px-4 py-2 rounded-lg text-xs font-semibold " + (t === name ? "tab-active" : "tab-idle");
+      });
+      if (name === "twin") replayFiber();
+    }
+
+    const qberChart = new Chart(document.getElementById("qberChart"), {
+      type: "line",
+      data: {
+        labels: [],
+        datasets: [
+          { label: "QBER %", data: [], borderColor: "#d4af37", backgroundColor: "rgba(212,175,55,0.14)", fill: true, tension: 0.35 },
+          { label: "11% Abort Limit", data: [], borderColor: "#ef4444", borderDash: [5, 5], pointRadius: 0 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: { y: { beginAtZero: true, max: 40, grid: { color: "#222" } }, x: { grid: { color: "#222" } } },
+        plugins: { legend: { labels: { color: "#ccc", font: { size: 11 } } } }
+      }
+    });
+
+    const benchChart = new Chart(document.getElementById("benchChart"), {
+      type: "bar",
+      data: {
+        labels: ["BB84 Sim (ms)", "KEM / PQC (ms)", "Hybrid Total (ms)"],
+        datasets: [{ label: "Average Latency (ms)", data: [0, 0, 0], backgroundColor: ["#10b981", "#d4af37", "#f59e0b"] }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: { y: { beginAtZero: true, grid: { color: "#222" } }, x: { grid: { color: "#222" } } },
+        plugins: { legend: { labels: { color: "#ccc" } } }
+      }
+    });
+
+    async function loadCapabilities() {
+      const res = await fetch("/api/capabilities");
+      const data = await res.json();
+      document.getElementById("capBadge").textContent = data.pqc.liboqs_available ? "Native ML-KEM / ML-DSA Active" : "Dev Mode: SHA3/AES-256-GCM + Sim BB84";
+    }
+
+    async function executeTransmit() {
+      const seedRaw = document.getElementById("seedInput").value.trim();
+      const payload = {
+        message: document.getElementById("msgInput").value,
+        num_qubits: parseInt(document.getElementById("qubitSlider").value),
+        channel_noise: parseFloat(document.getElementById("noiseSlider").value) / 100.0,
+        eve_probability: parseFloat(document.getElementById("eveSlider").value) / 100.0,
+        seed: seedRaw ? parseInt(seedRaw) : null,
+        auto_rotate: document.getElementById("autoRotate").checked
+      };
+      const res = await fetch("/api/transmit", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+      });
+      const d = await res.json();
+      latestLogs = d.bb84.logs || [];
+
+      document.getElementById("qberStat").textContent = d.bb84.qber_percent + "%";
+      document.getElementById("siftedStat").textContent = d.bb84.sifted_key_length;
+      document.getElementById("riskStat").textContent = d.ai.score + " / 100";
+      document.getElementById("fpStat").textContent = d.new_fingerprint;
+      document.getElementById("ctBox").textContent = d.ciphertext || "ABORTED";
+      document.getElementById("ptBox").textContent = d.decrypted_message || "BLOCKED";
+      document.getElementById("verdictBox").textContent = d.ai.verdict;
+
+      const badge = document.getElementById("statusBadge");
+      badge.textContent = d.status;
+      badge.className = "px-3 py-1 text-xs rounded-full border " + (d.status === "SECURE" ? "bg-emerald-950 text-emerald-300 border-emerald-500/40" : "bg-amber-950 text-amber-300 border-amber-500/50");
+
+      const toast = document.getElementById("alertToast");
+      if (d.notification) {
+        toast.textContent = `${d.notification.title} — ${d.notification.body}`;
+        toast.classList.remove("hidden");
+      } else {
+        toast.classList.add("hidden");
+      }
+
+      renderTable(d.history);
+      renderPhotons(latestLogs);
+      qberChart.data.labels = d.chart_history.map(r => r.session_id);
+      qberChart.data.datasets[0].data = d.chart_history.map(r => r.qber_percent);
+      qberChart.data.datasets[1].data = d.chart_history.map(() => 11);
+      qberChart.update();
+    }
+
+    function renderPhotons(logs) {
+      const body = document.getElementById("photonBody");
+      if (!logs.length) return;
+      body.innerHTML = logs.slice(0, 40).map(l => `
+        <tr class="${l.error ? 'bg-red-950/30' : ''}">
+          <td class="py-1.5 pr-3 text-gray-400">${l.index}</td>
+          <td class="py-1.5 pr-3">${l.alice_bit}</td>
+          <td class="py-1.5 pr-3 gold-text">${l.alice_basis}</td>
+          <td class="py-1.5 pr-3">${l.photon_state}</td>
+          <td class="py-1.5 pr-3 ${l.eve_bit !== '-' ? 'text-red-400 font-bold' : 'text-gray-500'}">${l.eve_bit !== '-' ? l.eve_basis + ':' + l.eve_bit : '—'}</td>
+          <td class="py-1.5 pr-3 ${l.noise_flip ? 'text-amber-400' : 'text-gray-600'}">${l.noise_flip ? 'FLIP' : '—'}</td>
+          <td class="py-1.5 pr-3 gold-text">${l.bob_basis}</td>
+          <td class="py-1.5 pr-3">${l.bob_bit}</td>
+          <td class="py-1.5 ${l.matched ? (l.error ? 'text-red-400 font-bold' : 'text-emerald-400') : 'text-gray-500'}">${l.matched ? (l.error ? 'ERR' : 'KEEP') : 'DROP'}</td>
+        </tr>
+      `).join("");
+    }
+
+    function replayFiber() {
+      const c = document.getElementById("fiberCanvas");
+      const ctx = c.getContext("2d");
+      if (animId) cancelAnimationFrame(animId);
+      const sample = latestLogs.length ? latestLogs.slice(0, 12) : [
+        { photon_state: "↑ (|0⟩)", eve_bit: "-" }, { photon_state: "↗ (|+⟩)", eve_bit: "-" }, { photon_state: "→ (|1⟩)", eve_bit: "-" }
+      ];
+      let t = 0;
+      function draw() {
+        ctx.fillStyle = "#060608";
+        ctx.fillRect(0, 0, c.width, c.height);
+        // Fiber line
+        ctx.strokeStyle = "rgba(212,175,55,0.45)";
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(110, 130); ctx.lineTo(990, 130); ctx.stroke();
+        // Nodes
+        const nodes = [
+          { x: 110, label: "ALICE", col: "#10b981" },
+          { x: 550, label: "EVE", col: "#ef4444" },
+          { x: 990, label: "BOB", col: "#d4af37" }
+        ];
+        nodes.forEach(n => {
+          ctx.fillStyle = "#121216"; ctx.strokeStyle = n.col; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(n.x, 130, 34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = n.col; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(n.label, n.x, 135);
+        });
+        // Photons
+        sample.forEach((p, idx) => {
+          const x = 145 + ((t * 2.6 + idx * 75) % 810);
+          const disturbed = p.eve_bit !== "-" && x > 550;
+          ctx.fillStyle = disturbed ? "#ef4444" : "#facc15";
+          ctx.beginPath(); ctx.arc(x, 130, 7, 0, Math.PI * 2); ctx.fill();
+          ctx.font = "bold 11px monospace"; ctx.fillText(p.photon_state.split(" ")[0], x, 112);
+        });
+        t += 1;
+        animId = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    function renderTable(rows) {
+      document.getElementById("vaultBody").innerHTML = rows.map(r => `
+        <tr>
+          <td class="py-2 pr-3 text-gray-400">${r.timestamp}</td>
+          <td class="py-2 pr-3 gold-text">${r.session_id}</td>
+          <td class="py-2 pr-3 ${r.qber_percent > 11 ? 'text-red-400 font-bold' : 'text-emerald-400'}">${r.qber_percent}%</td>
+          <td class="py-2 pr-3">${Math.round(r.channel_noise*100)}% / ${Math.round(r.eve_probability*100)}%</td>
+          <td class="py-2 pr-3">${r.ai_risk_score}</td>
+          <td class="py-2 pr-3">${r.status}</td>
+          <td class="py-2 pr-3 text-gray-300">${r.new_fingerprint}</td>
+          <td class="py-2 text-gray-500">${(r.row_hash || '').slice(0,12)}…</td>
+        </tr>
+      `).join("");
+    }
+
+    async function verifyVault() {
+      const res = await fetch("/api/vault/verify");
+      const d = await res.json();
+      document.getElementById("vaultStatus").innerHTML = d.intact
+        ? `<span class="text-emerald-400 font-bold">CHAIN INTACT</span> — Verified ${d.checked_rows} hash-chained rows (latest: ${d.latest_hash}).`
+        : `<span class="text-red-400 font-bold">TAMPERING DETECTED</span> at row ID ${d.broken_at_id} (${d.reason}).`;
+    }
+
+    async function runBench() {
+      document.getElementById("benchResult").textContent = "Running 10-trial benchmark...";
+      const res = await fetch("/api/benchmark", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ trials: 10, num_qubits: 64, channel_noise: parseFloat(document.getElementById("noiseSlider").value) / 100.0 })
+      });
+      const d = await res.json();
+      document.getElementById("benchResult").innerHTML =
+        `<b>Trials:</b> ${d.trials} | <b>Success Rate:</b> ${d.success_rate_percent}% | <b>Avg QBER:</b> ${d.avg_qber_percent}% | ` +
+        `<b>BB84 Sim:</b> ${d.bb84_avg_ms} ms | <b>KEM:</b> ${d.kem_avg_ms} ms | <b>Hybrid Total:</b> ${d.hybrid_avg_ms} ms`;
+      benchChart.data.datasets[0].data = [d.bb84_avg_ms, d.kem_avg_ms, d.hybrid_avg_ms];
+      benchChart.update();
+    }
+
+    async function init() {
+      await loadCapabilities();
+      const res = await fetch("/api/history");
+      const d = await res.json();
+      renderTable(d.records.slice(0, 25));
+    }
+    init();
+  </script>
+</body>
+</html>
