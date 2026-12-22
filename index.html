@@ -3,544 +3,718 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QuantumShield 360 – Sovereign Intelligence Edition</title>
+  <title>QuantumShield 360 — Bharat Sovereign Quantum FinTech & Messaging</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --obsidian: #060608;
-      --panel: #0e0e13;
-      --gold: #d4af37;
-      --gold-bright: #f6d365;
+      --bg-deep: #050510;
+      --royal-violet: #6d28d9;
+      --liquid-gold: #f5c542;
+      --emerald-glow: #00e5a0;
+      --cyber-cyan: #00d4ff;
+      --crimson-alert: #ff2e63;
     }
+    * { box-sizing: border-box; }
     body {
-      background-color: var(--obsidian);
-      background-image:
-        radial-gradient(ellipse 80% 50% at 50% -15%, rgba(212, 175, 55, 0.14), transparent 60%),
-        linear-gradient(rgba(212, 175, 55, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(212, 175, 55, 0.03) 1px, transparent 1px);
-      background-size: 100% 100%, 42px 42px, 42px 42px;
-      color: #f4f1ea;
-      font-family: 'Space Grotesk', system-ui, sans-serif;
+      margin: 0;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(109, 40, 217, 0.28), transparent 40%),
+        radial-gradient(circle at 88% 15%, rgba(0, 212, 255, 0.16), transparent 38%),
+        radial-gradient(circle at 50% 95%, rgba(245, 197, 66, 0.14), transparent 45%),
+        var(--bg-deep);
+      color: #f6f4ff;
+      font-family: 'Outfit', system-ui, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
     }
-    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
-    .gold-text { color: var(--gold); }
-    .gold-gradient {
-      background: linear-gradient(90deg, #f6d365 0%, #d4af37 50%, #f5e2a6 100%);
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .aurora-text {
+      background: linear-gradient(95deg, #fff2b2 0%, #f5c542 35%, #00e5a0 70%, #00d4ff 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .gold-border { border: 1px solid rgba(212, 175, 55, 0.35); }
-    .card {
-      background: linear-gradient(155deg, rgba(19, 19, 26, 0.92), rgba(10, 10, 14, 0.96));
-      border: 1px solid rgba(212, 175, 55, 0.2);
-      border-radius: 16px;
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-      backdrop-filter: blur(10px);
+    .gold-text { color: #f5c542; }
+    .glass {
+      background: linear-gradient(150deg, rgba(22, 20, 44, 0.84), rgba(10, 10, 24, 0.92));
+      border: 1px solid rgba(245, 197, 66, 0.2);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(18px);
+      border-radius: 20px;
     }
-    .tab-btn { transition: all 0.2s ease; }
-    .tab-active {
-      background: linear-gradient(135deg, rgba(212, 175, 55, 0.22), rgba(212, 175, 55, 0.08));
-      color: #f6d365;
-      border: 1px solid rgba(212, 175, 55, 0.7);
-      box-shadow: 0 0 18px rgba(212, 175, 55, 0.16);
+    .glass-violet {
+      background: linear-gradient(145deg, rgba(46, 23, 88, 0.55), rgba(14, 14, 34, 0.92));
+      border: 1px solid rgba(167, 139, 250, 0.32);
+      border-radius: 20px;
     }
-    .tab-idle {
-      background: rgba(18, 18, 24, 0.85);
-      color: #9ca3af;
-      border: 1px solid #27272a;
+    .nav-pill {
+      transition: all 0.22s ease;
+      border: 1px solid transparent;
     }
-    .tab-idle:hover { color: #f4f1ea; border-color: rgba(212, 175, 55, 0.4); }
-    .preset-btn {
-      background: rgba(24, 24, 31, 0.9);
-      border: 1px solid #2e2e38;
-      transition: all 0.18s ease;
+    .nav-pill.active {
+      background: linear-gradient(135deg, rgba(245, 197, 66, 0.22), rgba(109, 40, 217, 0.32));
+      border-color: rgba(245, 197, 66, 0.6);
+      color: #fff6d6;
+      box-shadow: 0 0 22px rgba(245, 197, 66, 0.16);
     }
-    .preset-btn:hover {
-      border-color: rgba(212, 175, 55, 0.65);
+    .nav-pill:not(.active):hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+    .cta-btn {
+      background: linear-gradient(95deg, #f5c542 0%, #ff9f1c 50%, #00e5a0 100%);
+      background-size: 200% auto;
+      color: #070712;
+      font-weight: 800;
+      transition: 0.3s ease;
+      box-shadow: 0 10px 30px rgba(245, 197, 66, 0.28);
+    }
+    .cta-btn:hover {
+      background-position: right center;
       transform: translateY(-1px);
+      box-shadow: 0 14px 36px rgba(0, 229, 160, 0.35);
     }
-    .pulse-dot {
-      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
-      animation: pulseRing 2s infinite;
+    .tier-card {
+      background: rgba(14, 14, 30, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.2s ease;
     }
-    @keyframes pulseRing {
-      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
-      70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    .tier-card.selected {
+      background: linear-gradient(145deg, rgba(245, 197, 66, 0.18), rgba(0, 229, 160, 0.12));
+      border-color: #f5c542;
+      box-shadow: 0 0 16px rgba(245, 197, 66, 0.2);
+    }
+    .pulse-live {
+      animation: livePulse 1.8s infinite;
+    }
+    @keyframes livePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(0, 229, 160, 0.7); }
+      60% { box-shadow: 0 0 0 9px rgba(0, 229, 160, 0); }
+    }
+    .step-glow {
+      animation: stepFade 0.4s ease forwards;
+    }
+    @keyframes stepFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0a0a0e; }
-    ::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.35); border-radius: 99px; }
+    ::-webkit-scrollbar-track { background: #070714; }
+    ::-webkit-scrollbar-thumb { background: linear-gradient(#f5c542, #6d28d9); border-radius: 99px; }
   </style>
 </head>
-<body class="min-h-screen p-3 md:p-6">
-  <div class="max-w-7xl mx-auto space-y-5">
+<body class="flex flex-col lg:flex-row">
 
-    <!-- EXECUTIVE HEADER -->
-    <header class="card p-4 md:p-5 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3.5">
-        <div class="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500/25 to-yellow-700/10 gold-border flex items-center justify-center shadow-lg">
-          <span class="gold-gradient font-bold text-xl tracking-tight">QS</span>
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-dot absolute -top-1 -right-1"></span>
+  <!-- DESKTOP APP SIDEBAR -->
+  <aside class="hidden lg:flex lg:flex-col w-72 shrink-0 min-h-screen p-5 border-r border-white/10 bg-[#070716]/90 backdrop-blur-xl justify-between sticky top-0 h-screen">
+    <div class="space-y-6">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 via-violet-600 to-cyan-400 p-[2px] shadow-lg shadow-violet-900/40">
+          <div class="w-full h-full rounded-[14px] bg-[#080818] flex items-center justify-center font-extrabold text-lg aurora-text">Q360</div>
+          <span class="w-3 h-3 rounded-full bg-[#00e5a0] pulse-live absolute -top-1 -right-1 border-2 border-[#080818]"></span>
         </div>
         <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-xl md:text-2xl font-bold gold-gradient tracking-wide">QUANTUMSHIELD 360</h1>
-            <span class="px-2 py-0.5 text-[10px] font-mono-code rounded bg-amber-500/15 gold-text border border-amber-500/30">v3.6 SOVEREIGN</span>
-          </div>
-          <p class="text-[11px] md:text-xs text-gray-400 mt-0.5">
-            Hybrid BB84 QKD + NIST PQC Architecture (FIPS 203/204) • HKDF-SHA256 • AES-256-GCM • Hash-Chained Audit Vault
-          </p>
+          <div class="font-extrabold text-lg tracking-wide aurora-text leading-tight">QuantumShield</div>
+          <div class="text-[10px] mono text-cyan-300/90 tracking-widest uppercase">Bharat Sovereign OS</div>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <span id="capBadge" class="px-3 py-1.5 text-xs font-mono-code rounded-full bg-amber-950/60 gold-text gold-border">Initializing...</span>
-        <button onclick="exportCSV()" class="px-3.5 py-1.5 text-xs rounded-lg bg-zinc-900 hover:bg-zinc-800 gold-border text-gray-200 font-semibold transition">
-          Export CSV
+      <!-- Navigation -->
+      <nav class="space-y-1.5 text-sm font-medium">
+        <button onclick="goView('home')" id="nav-home" class="nav-pill active w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left">
+          <span class="text-lg">🌐</span><span>National Quantum Grid</span>
         </button>
-      </div>
-    </header>
-
-    <!-- NAVIGATION TABS -->
-    <nav class="flex flex-wrap gap-2">
-      <button onclick="switchTab('soc')" id="btn-soc" class="tab-btn tab-active px-4 py-2 rounded-xl text-xs font-semibold">Executive SOC</button>
-      <button onclick="switchTab('twin')" id="btn-twin" class="tab-btn tab-idle px-4 py-2 rounded-xl text-xs font-semibold">Live Digital Twin</button>
-      <button onclick="switchTab('bb84')" id="btn-bb84" class="tab-btn tab-idle px-4 py-2 rounded-xl text-xs font-semibold">BB84 Explorer</button>
-      <button onclick="switchTab('bench')" id="btn-bench" class="tab-btn tab-idle px-4 py-2 rounded-xl text-xs font-semibold">Benchmark Lab</button>
-      <button onclick="switchTab('vault')" id="btn-vault" class="tab-btn tab-idle px-4 py-2 rounded-xl text-xs font-semibold">Hindsight Vault</button>
-      <button onclick="switchTab('pqc')" id="btn-pqc" class="tab-btn tab-idle px-4 py-2 rounded-xl text-xs font-semibold">NIST PQC Architecture</button>
-    </nav>
-
-    <!-- SOC ALERT BANNER -->
-    <div id="alertToast" class="hidden p-4 rounded-xl border border-red-500/60 bg-gradient-to-r from-red-950/90 via-red-900/70 to-amber-950/70 text-red-100 text-sm flex items-center justify-between gap-3">
-      <div id="alertText" class="font-medium"></div>
-      <button onclick="document.getElementById('alertToast').classList.add('hidden')" class="text-xs px-2.5 py-1 rounded bg-black/40 hover:bg-black/60 text-red-200">Dismiss</button>
+        <button onclick="goView('pay')" id="nav-pay" class="nav-pill w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-gray-300">
+          <span class="text-lg">💸</span><span>Quantum Pay & Mail</span>
+        </button>
+        <button onclick="goView('twin')" id="nav-twin" class="nav-pill w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-gray-300">
+          <span class="text-lg">⚛️</span><span>Optical Digital Twin</span>
+        </button>
+        <button onclick="goView('radar')" id="nav-radar" class="nav-pill w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-gray-300">
+          <span class="text-lg">🛡️</span><span>Threat Radar & Bench</span>
+        </button>
+        <button onclick="goView('vault')" id="nav-vault" class="nav-pill w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-gray-300">
+          <span class="text-lg">🔐</span><span>Audit Vault & Receipts</span>
+        </button>
+        <button onclick="goView('gmail')" id="nav-gmail" class="nav-pill w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-gray-300">
+          <span class="text-lg">📧</span><span>Gmail & Security Setup</span>
+        </button>
+      </nav>
     </div>
 
-    <!-- ==================== TAB 1: EXECUTIVE SOC ==================== -->
-    <div id="tab-soc" class="space-y-5">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+    <!-- Live Engine Pill -->
+    <div class="space-y-3">
+      <div class="p-3.5 rounded-2xl bg-gradient-to-br from-violet-950/70 to-indigo-950/50 border border-violet-500/30 space-y-1.5">
+        <div class="flex items-center justify-between text-[10px] mono uppercase text-violet-300">
+          <span>Engine Status</span>
+          <span class="text-[#00e5a0]">● ONLINE</span>
+        </div>
+        <div id="capBadge" class="text-xs font-semibold text-amber-200 leading-snug">Connecting...</div>
+        <div id="smtpSidebarStatus" class="text-[10px] mono text-cyan-300">Gmail Engine: Checking...</div>
+      </div>
+      <button onclick="exportCSV()" class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-amber-400/30 text-xs font-semibold text-amber-200 transition">
+        ⬇ Export Audit Chain CSV
+      </button>
+    </div>
+  </aside>
 
-        <!-- Left Console (4 cols) -->
-        <section class="card p-5 lg:col-span-4 space-y-4">
-          <div class="flex items-center justify-between">
-            <h2 class="text-xs font-bold gold-text uppercase tracking-widest">Transmission Console</h2>
-            <span class="text-[10px] font-mono-code px-2 py-0.5 rounded bg-zinc-900 text-gray-400 border border-zinc-800">OPTICAL SIM</span>
+  <!-- MOBILE TOP BAR -->
+  <header class="lg:hidden flex items-center justify-between p-4 border-b border-white/10 bg-[#070716]/95 sticky top-0 z-30">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-violet-600 flex items-center justify-center font-extrabold text-sm text-black">Q360</div>
+      <div>
+        <div class="font-bold text-base aurora-text">QuantumShield 360</div>
+        <div id="mobileCapBadge" class="text-[10px] mono text-cyan-300">Sovereign OS</div>
+      </div>
+    </div>
+    <button onclick="goView('pay')" class="px-3 py-1.5 rounded-lg cta-btn text-xs">Send ₹ / Msg</button>
+  </header>
+
+  <!-- MAIN APPLICATION STAGE -->
+  <main class="flex-1 p-4 md:p-7 pb-24 lg:pb-8 max-w-[1440px] mx-auto w-full space-y-6">
+
+    <!-- GLOBAL ALERT TOAST -->
+    <div id="globalToast" class="hidden p-4 rounded-2xl border flex items-center justify-between gap-3 text-sm font-medium shadow-2xl">
+      <div id="globalToastText"></div>
+      <button onclick="document.getElementById('globalToast').classList.add('hidden')" class="px-3 py-1 rounded-lg bg-black/30 text-xs">Close</button>
+    </div>
+
+    <!-- ==================== VIEW 1: NATIONAL QUANTUM GRID (HOME) ==================== -->
+    <section id="view-home" class="space-y-6">
+      <!-- Hero Banner -->
+      <div class="glass p-6 md:p-8 relative overflow-hidden">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-center">
+          <div class="xl:col-span-6 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/20 border border-violet-400/40 text-xs font-semibold text-violet-200">
+              <span class="w-2 h-2 rounded-full bg-[#00e5a0]"></span>
+              INDIA'S NEXT-GEN QUANTUM BANKING & SECURE MESSAGING PLATFORM
+            </div>
+            <h1 class="text-3xl md:text-5xl font-extrabold leading-tight">
+              Unbreakable Payments.<br />
+              <span class="aurora-text">Physics-Verified Trust.</span>
+            </h1>
+            <p class="text-sm md:text-base text-gray-300 max-w-xl leading-relaxed">
+              Send money (₹) and confidential messages across India protected by <strong class="text-amber-300">BB84 Quantum Key Distribution</strong>, <strong class="text-cyan-300">NIST ML-KEM Post-Quantum Cryptography</strong>, <strong class="text-emerald-300">AES-256-GCM</strong>, and instant <strong class="text-pink-300">real Gmail receipts</strong>.
+            </p>
+            <div class="flex flex-wrap gap-3 pt-1">
+              <button onclick="goView('pay')" class="cta-btn px-6 py-3.5 rounded-xl text-sm tracking-wide">
+                Launch Quantum Pay & Mail →
+              </button>
+              <button onclick="quickDemoAttack()" class="px-5 py-3.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-rose-200 font-bold text-sm transition">
+                ⚡ Live Cyberattack Demo
+              </button>
+            </div>
           </div>
 
-          <!-- 1-Click Scenario Presets -->
+          <!-- Interactive All-India Quantum Network Canvas -->
+          <div class="xl:col-span-6">
+            <div class="rounded-2xl border border-cyan-400/25 bg-[#04040d] p-2 shadow-2xl">
+              <canvas id="indiaGridCanvas" width="680" height="320" class="w-full h-64 md:h-72 rounded-xl"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Startup Metrics Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass p-5 space-y-1">
+          <div class="text-[11px] mono uppercase text-gray-400">Protected Volume</div>
+          <div id="kpiVolume" class="text-2xl md:text-3xl font-extrabold text-[#00e5a0]">₹0</div>
+          <div class="text-xs text-gray-400">Quantum-sealed transfers</div>
+        </div>
+        <div class="glass p-5 space-y-1">
+          <div class="text-[11px] mono uppercase text-gray-400">Sessions Sealed</div>
+          <div id="kpiSessions" class="text-2xl md:text-3xl font-extrabold gold-text">0</div>
+          <div class="text-xs text-gray-400">Hash-chained in Vault</div>
+        </div>
+        <div class="glass p-5 space-y-1">
+          <div class="text-[11px] mono uppercase text-gray-400">Threats Neutralized</div>
+          <div id="kpiThreats" class="text-2xl md:text-3xl font-extrabold text-[#ff2e63]">0</div>
+          <div class="text-xs text-gray-400">Auto-rotated on QBER &gt; 11%</div>
+        </div>
+        <div class="glass p-5 space-y-1">
+          <div class="text-[11px] mono uppercase text-gray-400">Gmail Alerts Sent</div>
+          <div id="kpiEmails" class="text-2xl md:text-3xl font-extrabold text-[#00d4ff]">0</div>
+          <div class="text-xs text-gray-400">Instant recipient receipts</div>
+        </div>
+      </div>
+
+      <!-- 4 Pillars of Innovation -->
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="glass-violet p-5 space-y-2">
+          <div class="text-2xl">⚛️</div>
+          <h3 class="font-bold text-amber-200">BB84 Optical Physics</h3>
+          <p class="text-xs text-gray-300 leading-relaxed">Detects active fiber wiretapping instantly when Quantum Bit Error Rate crosses the 11% Shor-Preskill threshold.</p>
+        </div>
+        <div class="glass-violet p-5 space-y-2">
+          <div class="text-2xl">🔑</div>
+          <h3 class="font-bold text-cyan-200">Hybrid PQC + HKDF</h3>
+          <p class="text-xs text-gray-300 leading-relaxed">Combines quantum key entropy with NIST FIPS 203 ML-KEM lattice cryptography via transcript-bound HKDF-SHA256.</p>
+        </div>
+        <div class="glass-violet p-5 space-y-2">
+          <div class="text-2xl">📧</div>
+          <h3 class="font-bold text-emerald-200">Real Gmail Receipts</h3>
+          <p class="text-xs text-gray-300 leading-relaxed">Dispatches branded HTML payment confirmations, message alerts, and breach warnings directly to real Gmail inboxes.</p>
+        </div>
+        <div class="glass-violet p-5 space-y-2">
+          <div class="text-2xl">⛓️</div>
+          <h3 class="font-bold text-pink-200">SHA3-256 Audit Ledger</h3>
+          <p class="text-xs text-gray-300 leading-relaxed">Zero-plaintext encrypted ledger where every row links cryptographically to the previous hash to catch tampering.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: QUANTUM PAY & SECURE MAIL ==================== -->
+    <section id="view-pay" class="hidden space-y-6">
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+
+        <!-- Consumer App Composer (7 cols) -->
+        <div class="glass p-6 xl:col-span-7 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-extrabold aurora-text">Quantum Pay & Sovereign Messenger</h2>
+              <p class="text-xs text-gray-400">Encrypted end-to-end with real-time Gmail notification dispatch</p>
+            </div>
+            <!-- Mode Switch -->
+            <div class="flex p-1 rounded-xl bg-black/50 border border-white/10 text-xs font-bold">
+              <button onclick="setTxMode('TRANSFER')" id="mode-transfer" class="px-4 py-2 rounded-lg bg-gradient-to-r from-amber-400 to-emerald-400 text-black">💸 Send Money (₹)</button>
+              <button onclick="setTxMode('MESSAGE')" id="mode-message" class="px-4 py-2 rounded-lg text-gray-300">💬 Secret Message</button>
+            </div>
+          </div>
+
+          <!-- Sender / Recipient Info -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs text-gray-300 mb-1.5 font-semibold">Your Name (Sender)</label>
+              <input id="senderName" type="text" value="Jahnavi Kornepati"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#09091a] border border-white/15 text-sm focus:outline-none focus:border-amber-400" />
+            </div>
+            <div>
+              <label class="block text-xs text-gray-300 mb-1.5 font-semibold">Recipient Name</label>
+              <input id="recipientName" type="text" value="Aarav Sharma"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#09091a] border border-white/15 text-sm focus:outline-none focus:border-amber-400" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs text-cyan-300 mb-1.5 font-semibold">Recipient Real Gmail Address 📧</label>
+              <input id="recipientEmail" type="email" placeholder="recipient@gmail.com"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#09091a] border border-cyan-400/40 text-sm focus:outline-none focus:border-cyan-300" />
+            </div>
+            <div id="amountWrapper">
+              <label class="block text-xs text-emerald-300 mb-1.5 font-semibold">Transfer Amount (INR ₹)</label>
+              <input id="amountInput" type="number" min="1" step="100" value="25000"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#09091a] border border-emerald-400/40 text-lg font-extrabold text-[#00e5a0] mono focus:outline-none focus:border-emerald-300" />
+            </div>
+          </div>
+
           <div>
-            <div class="text-[10px] text-gray-400 uppercase tracking-wider mb-1.5">Quick Demo Scenarios</div>
-            <div class="grid grid-cols-2 gap-1.5 text-[11px]">
-              <button onclick="applyPreset(64, 0, 0, 'RTGS Settlement: ₹25,00,000 | HDFC -> SBI')" class="preset-btn px-2.5 py-1.5 rounded-lg text-emerald-300 font-medium text-left">Clean Fiber</button>
-              <button onclick="applyPreset(96, 6, 0, 'RBI Liquidity Transfer: ₹1.2 Cr | ICICI -> RBI')" class="preset-btn px-2.5 py-1.5 rounded-lg text-amber-300 font-medium text-left">Noisy Fiber (6%)</button>
-              <button onclick="applyPreset(96, 2, 50, 'SWIFT Wire: $450,000 | AXIS -> JPM')" class="preset-btn px-2.5 py-1.5 rounded-lg text-orange-300 font-medium text-left">Partial Eve (50%)</button>
-              <button onclick="applyPreset(128, 0, 100, 'Defence Treasury Auth: ₹8.5 Cr | SBI -> MOD')" class="preset-btn px-2.5 py-1.5 rounded-lg text-red-400 font-medium text-left">Full Attack (100%)</button>
-            </div>
+            <label id="msgLabel" class="block text-xs text-gray-300 mb-1.5 font-semibold">Payment Remark / Encrypted Note</label>
+            <input id="msgInput" type="text" value="Instant Quantum RTGS Settlement — Invoice #QS-2026"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#09091a] border border-white/15 text-sm focus:outline-none focus:border-amber-400" />
           </div>
 
+          <!-- Security Tier Cards -->
           <div>
-            <label class="block text-xs text-gray-400 mb-1">High-Value Payload</label>
-            <input id="msgInput" type="text" value="RTGS Settlement: ₹25,00,000 | HDFC -> SBI"
-              class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-sm focus:outline-none focus:border-amber-500" />
-          </div>
-
-          <div class="space-y-3">
-            <div>
-              <div class="flex justify-between text-xs mb-1">
-                <span class="text-gray-400">Photons / Qubits</span>
-                <span id="qubitVal" class="gold-text font-mono-code font-bold">64</span>
-              </div>
-              <input id="qubitSlider" type="range" min="16" max="256" step="8" value="64" class="w-full accent-amber-500"
-                oninput="document.getElementById('qubitVal').textContent=this.value" />
-            </div>
-
-            <div>
-              <div class="flex justify-between text-xs mb-1">
-                <span class="text-gray-400">Channel Noise</span>
-                <span id="noiseVal" class="gold-text font-mono-code font-bold">0%</span>
-              </div>
-              <input id="noiseSlider" type="range" min="0" max="20" step="1" value="0" class="w-full accent-amber-500"
-                oninput="document.getElementById('noiseVal').textContent=this.value+'%'" />
-            </div>
-
-            <div>
-              <div class="flex justify-between text-xs mb-1">
-                <span class="text-gray-400">Eve Intercept Probability</span>
-                <span id="eveVal" class="text-red-400 font-mono-code font-bold">0%</span>
-              </div>
-              <input id="eveSlider" type="range" min="0" max="100" step="10" value="0" class="w-full accent-red-500"
-                oninput="document.getElementById('eveVal').textContent=this.value+'%'" />
+            <div class="text-xs text-gray-300 font-semibold mb-2">Quantum Protection Tier</div>
+            <div class="grid grid-cols-3 gap-2.5 text-center">
+              <button type="button" onclick="selectTier(64, 'tier64')" id="tier64" class="tier-card selected p-3 rounded-xl">
+                <div class="text-xs font-bold text-amber-300">Standard</div>
+                <div class="text-[11px] mono text-gray-400">64 Qubits</div>
+              </button>
+              <button type="button" onclick="selectTier(128, 'tier128')" id="tier128" class="tier-card p-3 rounded-xl">
+                <div class="text-xs font-bold text-cyan-300">Sovereign</div>
+                <div class="text-[11px] mono text-gray-400">128 Qubits</div>
+              </button>
+              <button type="button" onclick="selectTier(256, 'tier256')" id="tier256" class="tier-card p-3 rounded-xl">
+                <div class="text-xs font-bold text-emerald-300">Defence Grade</div>
+                <div class="text-[11px] mono text-gray-400">256 Qubits</div>
+              </button>
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-2 items-center">
-            <div>
-              <label class="block text-[11px] text-gray-400 mb-1">Seed (optional)</label>
-              <input id="seedInput" type="number" placeholder="e.g. 42"
-                class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-xs font-mono-code focus:outline-none focus:border-amber-500" />
-            </div>
-            <label class="flex items-center gap-2 text-xs text-gray-300 cursor-pointer mt-4">
-              <input id="autoRotate" type="checkbox" checked class="accent-amber-500 w-4 h-4" />
-              <span>Auto-Rotate Key</span>
-            </label>
-          </div>
-
-          <button id="execBtn" onclick="executeTransmit()"
-            class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-600 via-yellow-500 to-amber-500 hover:brightness-110 text-black font-bold text-sm tracking-wide transition shadow-lg shadow-amber-900/30">
-            EXECUTE QUANTUM SETTLEMENT
-          </button>
-        </section>
-
-        <!-- Right Telemetry (8 cols) -->
-        <section class="card p-5 lg:col-span-8 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-xs font-bold gold-text uppercase tracking-widest">Optical Channel Telemetry & Threat Engine</h2>
-              <p id="sessionSubtitle" class="text-[11px] font-mono-code text-gray-500">Awaiting transmission...</p>
-            </div>
-            <span id="statusBadge" class="px-3.5 py-1 text-xs font-mono-code font-bold rounded-full bg-emerald-950 text-emerald-300 border border-emerald-500/40">IDLE</span>
-          </div>
-
-          <!-- KPI Strip + Risk SVG Gauge -->
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <div class="p-3.5 rounded-xl bg-zinc-950/90 border border-zinc-800 flex flex-col justify-between">
-              <div class="text-[10px] text-gray-400 uppercase tracking-wider">QBER % (Limit 11%)</div>
-              <div id="qberStat" class="text-2xl font-bold font-mono-code gold-text mt-1">0.0%</div>
-              <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden mt-2">
-                <div id="qberBar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
+          <!-- Adversarial Simulation Controls -->
+          <div class="p-4 rounded-2xl bg-black/40 border border-white/10 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-rose-300 uppercase tracking-wider">Optical Channel & Hacker Simulator</span>
+              <div class="flex gap-1.5 text-[10px]">
+                <button type="button" onclick="setAttack(0,0)" class="px-2 py-1 rounded bg-emerald-500/20 text-emerald-300">Clean</button>
+                <button type="button" onclick="setAttack(5,0)" class="px-2 py-1 rounded bg-amber-500/20 text-amber-300">5% Noise</button>
+                <button type="button" onclick="setAttack(0,60)" class="px-2 py-1 rounded bg-rose-500/20 text-rose-300">Eve 60%</button>
+                <button type="button" onclick="setAttack(0,100)" class="px-2 py-1 rounded bg-rose-600/35 text-rose-200 font-bold">Full Attack</button>
               </div>
             </div>
-
-            <div class="p-3.5 rounded-xl bg-zinc-950/90 border border-zinc-800 flex flex-col justify-between">
-              <div class="text-[10px] text-gray-400 uppercase tracking-wider">Sifted Key Bits</div>
-              <div id="siftedStat" class="text-2xl font-bold font-mono-code text-emerald-400 mt-1">0</div>
-              <div id="errStat" class="text-[10px] font-mono-code text-gray-500 mt-1">Errors: 0 | Noise: 0</div>
-            </div>
-
-            <div class="p-3.5 rounded-xl bg-zinc-950/90 border border-zinc-800 flex items-center justify-between">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <div class="text-[10px] text-gray-400 uppercase tracking-wider">AI Risk</div>
-                <div id="riskStat" class="text-xl font-bold font-mono-code text-amber-300 mt-1">0 / 100</div>
-                <div id="riskLabel" class="text-[10px] text-emerald-400 font-semibold">CLEAR</div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-gray-400">Fiber Channel Noise</span>
+                  <span id="noiseVal" class="mono text-amber-300 font-bold">0%</span>
+                </div>
+                <input id="noiseSlider" type="range" min="0" max="20" value="0" class="w-full accent-amber-400"
+                  oninput="document.getElementById('noiseVal').textContent=this.value+'%'" />
               </div>
-              <svg class="w-12 h-12 -rotate-90" viewBox="0 0 36 36">
-                <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#27272a" stroke-width="3.5" />
-                <path id="riskRing" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#10b981" stroke-width="3.5" stroke-linecap="round" />
-              </svg>
-            </div>
-
-            <div class="p-3.5 rounded-xl bg-zinc-950/90 border border-zinc-800 flex flex-col justify-between">
-              <div class="text-[10px] text-gray-400 uppercase tracking-wider">Hybrid Key FP</div>
-              <div id="fpStat" class="text-xs font-mono-code font-bold text-amber-200 break-all mt-1">—</div>
-              <div id="rotBadge" class="text-[10px] font-mono-code text-gray-500 mt-1">No rotation</div>
-            </div>
-          </div>
-
-          <!-- QBER Live Chart -->
-          <div class="h-44 p-2 rounded-xl bg-zinc-950/70 border border-zinc-800/80">
-            <canvas id="qberChart"></canvas>
-          </div>
-
-          <!-- Ciphertext & Decrypted Integrity -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-            <div class="p-3.5 rounded-xl bg-zinc-950/90 border border-zinc-800 space-y-1">
-              <div class="flex justify-between text-gray-400">
-                <span>AES-256-GCM Ciphertext (AAD Bound)</span>
-                <span id="pqcAlgoTag" class="font-mono-code text-[10px] gold-text">HYBRID</span>
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-gray-400">Eve Eavesdropper Intercept</span>
+                  <span id="eveVal" class="mono text-rose-400 font-bold">0%</span>
+                </div>
+                <input id="eveSlider" type="range" min="0" max="100" step="10" value="0" class="w-full accent-rose-500"
+                  oninput="document.getElementById('eveVal').textContent=this.value+'%'" />
               </div>
-              <div id="ctBox" class="font-mono-code text-[11px] text-amber-200/90 break-all leading-relaxed">—</div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs text-gray-300">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input id="autoRotate" type="checkbox" checked class="accent-emerald-400 w-4 h-4" />
+                <span>Self-Heal & Auto-Rotate Key on Breach</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input id="notifyGmail" type="checkbox" checked class="accent-cyan-400 w-4 h-4" />
+                <span class="text-cyan-200 font-semibold">Send Real Gmail Notification</span>
+              </label>
+            </div>
+          </div>
+
+          <button onclick="executeTransmit()" class="cta-btn w-full py-4 rounded-2xl text-base tracking-wide">
+            🚀 EXECUTE QUANTUM-SECURED TRANSACTION
+          </button>
+        </div>
+
+        <!-- Live Luxury Receipt & Handshake Panel (5 cols) -->
+        <div class="xl:col-span-5 space-y-5">
+          <!-- Animated Handshake Pipeline -->
+          <div class="glass p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-widest gold-text">Live Quantum Handshake</h3>
+              <span id="statusBadge" class="px-3 py-1 rounded-full text-[11px] mono font-bold bg-white/10 text-gray-300">STANDBY</span>
+            </div>
+            <div id="handshakeSteps" class="space-y-2 text-xs mono">
+              <div class="p-2.5 rounded-xl bg-black/40 border border-white/10 text-gray-400">1. BB84 Photon Sifting — Waiting</div>
+              <div class="p-2.5 rounded-xl bg-black/40 border border-white/10 text-gray-400">2. QBER Intrusion Check — Waiting</div>
+              <div class="p-2.5 rounded-xl bg-black/40 border border-white/10 text-gray-400">3. Hybrid ML-KEM + AES-256-GCM Seal — Waiting</div>
+              <div class="p-2.5 rounded-xl bg-black/40 border border-white/10 text-gray-400">4. Real Gmail Notification Dispatch — Waiting</div>
+            </div>
+          </div>
+
+          <!-- Luxury Digital Receipt Card -->
+          <div id="receiptCard" class="glass-violet p-6 space-y-4 relative overflow-hidden">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+              <div>
+                <div class="text-[10px] mono uppercase text-amber-300 tracking-widest">Official Quantum Receipt</div>
+                <div id="rcpSession" class="text-lg font-extrabold mono text-white">—</div>
+              </div>
+              <div id="rcpIcon" class="w-11 h-11 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-xl">💎</div>
             </div>
 
-            <div class="p-3.5 rounded-xl bg-zinc-950/90 border border-zinc-800 space-y-1">
-              <div class="text-gray-400">Receiver Decryption & Security Verdict</div>
-              <div id="ptBox" class="text-emerald-300 font-semibold">—</div>
-              <div id="verdictBox" class="text-gray-400 text-[11px]"></div>
+            <div class="space-y-2 text-xs">
+              <div class="flex justify-between"><span class="text-gray-400">Type / Amount</span><span id="rcpAmount" class="font-bold text-[#00e5a0] text-base">—</span></div>
+              <div class="flex justify-between"><span class="text-gray-400">From → To</span><span id="rcpParties" class="font-semibold text-right">—</span></div>
+              <div class="flex justify-between"><span class="text-gray-400">Optical QBER / Risk</span><span id="rcpQber" class="mono font-bold text-amber-300">—</span></div>
+              <div class="flex justify-between"><span class="text-gray-400">Hybrid Key Fingerprint</span><span id="rcpFp" class="mono text-cyan-300">—</span></div>
+              <div class="flex justify-between"><span class="text-gray-400">Gmail Delivery</span><span id="rcpGmail" class="mono font-bold text-gray-300">—</span></div>
             </div>
-          </div>
-        </section>
-      </div>
 
-      <!-- Live SOC Handshake Console -->
-      <section class="card p-4">
-        <div class="flex items-center justify-between mb-2">
-          <h3 class="text-[11px] font-bold gold-text uppercase tracking-widest">Live Cryptographic Handshake Trace</h3>
-          <span class="text-[10px] font-mono-code text-gray-500">BB84 → HKDF-SHA256 → AES-256-GCM → HASH CHAIN</span>
-        </div>
-        <div id="socLog" class="font-mono-code text-[11px] bg-black/70 border border-zinc-800 rounded-xl p-3 h-28 overflow-y-auto space-y-1 text-gray-400">
-          <div>[SYSTEM] QuantumShield 360 initialized. Select a scenario preset or click Execute Quantum Settlement.</div>
-        </div>
-      </section>
-    </div>
+            <div class="p-3 rounded-xl bg-black/50 border border-white/10 space-y-1">
+              <div class="text-[10px] mono text-gray-400 uppercase">AES-256-GCM Ciphertext</div>
+              <div id="ctBox" class="mono text-[11px] text-amber-200 break-all">—</div>
+            </div>
 
-    <!-- ==================== TAB 2: LIVE DIGITAL TWIN ==================== -->
-    <div id="tab-twin" class="hidden card p-6 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-sm font-bold gold-text uppercase tracking-wider">Quantum Optical Digital Twin (Alice → Eve → Bob)</h2>
-          <p class="text-xs text-gray-400">Real-time polarization wavepacket stream driven directly by your latest BB84 session.</p>
-        </div>
-        <div class="flex gap-2">
-          <button onclick="replayFiber()" class="px-4 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-black font-bold text-xs">Replay Photon Stream</button>
-          <button onclick="switchTab('soc')" class="px-3.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 gold-border text-xs">Adjust Sliders</button>
-        </div>
-      </div>
+            <div class="p-3 rounded-xl bg-black/50 border border-emerald-500/20 space-y-1">
+              <div class="text-[10px] mono text-emerald-300 uppercase">Verified Receiver Decryption</div>
+              <div id="ptBox" class="text-xs font-semibold text-white">—</div>
+            </div>
 
-      <div class="rounded-2xl overflow-hidden border border-amber-500/25 bg-black shadow-inner">
-        <canvas id="fiberCanvas" width="1100" height="300" class="w-full h-72"></canvas>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-        <div class="p-3.5 rounded-xl bg-zinc-950 border border-emerald-500/30">
-          <span class="text-emerald-400 font-bold">ALICE (Quantum Transmitter)</span>
-          <p class="text-gray-400 mt-1">Encodes random bits onto rectilinear (+) and diagonal (×) photon polarizations: ↑, →, ↗, ↖.</p>
-        </div>
-        <div class="p-3.5 rounded-xl bg-zinc-950 border border-red-500/30">
-          <span class="text-red-400 font-bold">EVE (Intercept-Resend Node)</span>
-          <p class="text-gray-400 mt-1">By the No-Cloning Theorem, measuring in the wrong basis collapses the state and injects ~25% QBER at full intercept.</p>
-        </div>
-        <div class="p-3.5 rounded-xl bg-zinc-950 border border-amber-500/30">
-          <span class="gold-text font-bold">BOB (Sovereign Receiver)</span>
-          <p class="text-gray-400 mt-1">Sifts matching bases, checks QBER against the 11% Shor-Preskill bound, and triggers auto-rotation on breach.</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- ==================== TAB 3: BB84 EXPLORER ==================== -->
-    <div id="tab-bb84" class="hidden card p-5 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-sm font-bold gold-text uppercase tracking-wider">BB84 Photon-by-Photon Protocol Explorer</h2>
-          <p id="photonSummary" class="text-xs text-gray-400">Run a settlement on Executive SOC to inspect individual qubits.</p>
-        </div>
-        <div class="flex flex-wrap gap-1.5 text-xs">
-          <button onclick="setPhotonFilter('all')" id="pf-all" class="px-3 py-1 rounded-lg tab-active">All</button>
-          <button onclick="setPhotonFilter('kept')" id="pf-kept" class="px-3 py-1 rounded-lg tab-idle">Kept Sifted</button>
-          <button onclick="setPhotonFilter('err')" id="pf-err" class="px-3 py-1 rounded-lg tab-idle">Errors Only</button>
-          <button onclick="setPhotonFilter('eve')" id="pf-eve" class="px-3 py-1 rounded-lg tab-idle">Eve Hits</button>
-        </div>
-      </div>
-
-      <div class="overflow-x-auto max-h-[460px] overflow-y-auto rounded-xl border border-zinc-800">
-        <table class="w-full text-left text-xs font-mono-code">
-          <thead class="text-gray-400 bg-zinc-950 sticky top-0 border-b border-zinc-800">
-            <tr>
-              <th class="py-2.5 px-3">#</th><th class="py-2.5 px-3">Alice Bit</th><th class="py-2.5 px-3">Basis</th>
-              <th class="py-2.5 px-3">Photon State</th><th class="py-2.5 px-3">Eve Intercept</th><th class="py-2.5 px-3">Noise</th>
-              <th class="py-2.5 px-3">Bob Basis</th><th class="py-2.5 px-3">Bob Bit</th><th class="py-2.5 px-3">Result</th>
-            </tr>
-          </thead>
-          <tbody id="photonBody" class="divide-y divide-zinc-800/60">
-            <tr><td colspan="9" class="py-8 text-center text-gray-500">No photons captured yet. Execute a settlement on Executive SOC.</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- ==================== TAB 4: BENCHMARK LAB ==================== -->
-    <div id="tab-bench" class="hidden card p-5 space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 class="text-sm font-bold gold-text uppercase tracking-wider">Cryptographic Benchmarking Laboratory</h2>
-          <p class="text-xs text-gray-400">Multi-trial timing comparison across BB84 simulation, KEM/key establishment, and full hybrid sealing.</p>
-        </div>
-        <div class="flex items-center gap-3">
-          <label class="text-xs text-gray-300 font-mono-code">Trials: <span id="trialVal" class="gold-text font-bold">15</span></label>
-          <input id="trialSlider" type="range" min="5" max="30" step="5" value="15" class="w-28 accent-amber-500"
-            oninput="document.getElementById('trialVal').textContent=this.value" />
-          <button onclick="runBench()" class="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-black font-bold text-xs">Run Benchmark</button>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
-        <div class="p-3 rounded-xl bg-zinc-950 border border-zinc-800">
-          <div class="text-[10px] text-gray-400 uppercase">Success Rate</div>
-          <div id="bSuccess" class="text-xl font-bold font-mono-code text-emerald-400 mt-1">—</div>
-        </div>
-        <div class="p-3 rounded-xl bg-zinc-950 border border-zinc-800">
-          <div class="text-[10px] text-gray-400 uppercase">Avg QBER</div>
-          <div id="bQber" class="text-xl font-bold font-mono-code gold-text mt-1">—</div>
-        </div>
-        <div class="p-3 rounded-xl bg-zinc-950 border border-zinc-800">
-          <div class="text-[10px] text-gray-400 uppercase">BB84 Avg</div>
-          <div id="bBb84" class="text-xl font-bold font-mono-code text-sky-400 mt-1">—</div>
-        </div>
-        <div class="p-3 rounded-xl bg-zinc-950 border border-zinc-800">
-          <div class="text-[10px] text-gray-400 uppercase">Hybrid Total</div>
-          <div id="bHybrid" class="text-xl font-bold font-mono-code text-amber-300 mt-1">—</div>
-        </div>
-      </div>
-
-      <div id="benchResult" class="text-xs text-gray-300 p-3 rounded-xl bg-zinc-950 border border-zinc-800 font-mono-code">
-        Click "Run Benchmark" to measure live software execution timings.
-      </div>
-      <div class="h-60 p-3 rounded-xl bg-zinc-950 border border-zinc-800">
-        <canvas id="benchChart"></canvas>
-      </div>
-    </div>
-
-    <!-- ==================== TAB 5: HINDSIGHT VAULT ==================== -->
-    <div id="tab-vault" class="hidden card p-5 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-sm font-bold gold-text uppercase tracking-wider">Sovereign Hindsight Audit Vault (Hash-Chained)</h2>
-          <p id="vaultStatus" class="text-xs text-gray-400 mt-0.5">Every settlement row is cryptographically linked to the previous row hash.</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button onclick="verifyVault()" class="px-4 py-2 rounded-lg bg-emerald-800/80 hover:bg-emerald-700 border border-emerald-500/50 text-xs font-bold text-emerald-100">Verify Audit Chain</button>
-          <button id="tamperBtn" onclick="simulateTamper()" class="hidden px-3.5 py-2 rounded-lg bg-red-950/80 hover:bg-red-900 border border-red-500/50 text-xs font-bold text-red-200">Simulate Tamper</button>
-          <button id="clearVaultBtn" onclick="clearDemoVault()" class="hidden px-3 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs text-gray-300">Reset Demo Vault</button>
-        </div>
-      </div>
-
-      <div class="overflow-x-auto rounded-xl border border-zinc-800">
-        <table class="w-full text-left text-xs">
-          <thead class="text-gray-400 bg-zinc-950 border-b border-zinc-800">
-            <tr>
-              <th class="py-2.5 px-3">Time</th><th class="py-2.5 px-3">Session</th><th class="py-2.5 px-3">QBER</th>
-              <th class="py-2.5 px-3">Noise / Eve</th><th class="py-2.5 px-3">Risk</th><th class="py-2.5 px-3">Status</th>
-              <th class="py-2.5 px-3">Key FP</th><th class="py-2.5 px-3">Row Hash</th>
-            </tr>
-          </thead>
-          <tbody id="vaultBody" class="divide-y divide-zinc-800/60 font-mono-code"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- ==================== TAB 6: NIST PQC ARCHITECTURE ==================== -->
-    <div id="tab-pqc" class="hidden space-y-5">
-      <section class="card p-5 space-y-4">
-        <h2 class="text-sm font-bold gold-text uppercase tracking-wider">Hybrid Defense-in-Depth Pipeline</h2>
-        <div class="grid grid-cols-1 md:grid-cols-5 gap-3 text-xs">
-          <div class="p-3.5 rounded-xl bg-zinc-950 border border-emerald-500/35">
-            <div class="text-[10px] font-mono-code text-emerald-400">LAYER 1 • PHYSICS</div>
-            <div class="font-bold mt-1">BB84 QKD Channel</div>
-            <p class="text-gray-400 mt-1">Detects active fiber wiretapping via QBER &gt; 11% Shor-Preskill bound.</p>
-          </div>
-          <div class="p-3.5 rounded-xl bg-zinc-950 border border-amber-500/35">
-            <div class="text-[10px] font-mono-code gold-text">LAYER 2 • LATTICE PQC</div>
-            <div class="font-bold mt-1">ML-KEM (FIPS 203)</div>
-            <p class="text-gray-400 mt-1">Defeats Harvest-Now-Decrypt-Later against Shor's algorithm.</p>
-          </div>
-          <div class="p-3.5 rounded-xl bg-zinc-950 border border-sky-500/35">
-            <div class="text-[10px] font-mono-code text-sky-400">LAYER 3 • COMBINER</div>
-            <div class="font-bold mt-1">HKDF-SHA256</div>
-            <p class="text-gray-400 mt-1">Domain-separated hybrid derivation binding Session ID + QBER transcript.</p>
-          </div>
-          <div class="p-3.5 rounded-xl bg-zinc-950 border border-purple-500/35">
-            <div class="text-[10px] font-mono-code text-purple-400">LAYER 4 • AEAD</div>
-            <div class="font-bold mt-1">AES-256-GCM</div>
-            <p class="text-gray-400 mt-1">Grover-resistant symmetric encryption with 96-bit nonce & AAD.</p>
-          </div>
-          <div class="p-3.5 rounded-xl bg-zinc-950 border border-rose-500/35">
-            <div class="text-[10px] font-mono-code text-rose-400">LAYER 5 • FORENSICS</div>
-            <div class="font-bold mt-1">Hash-Chained Vault</div>
-            <p class="text-gray-400 mt-1">Tamper-evident audit ledger storing ciphertext only (zero plaintext).</p>
+            <button onclick="downloadReceipt()" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-amber-400/35 text-xs font-bold text-amber-200 transition">
+              🧾 Download Verified Receipt (.txt)
+            </button>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="card p-5 space-y-3 overflow-x-auto">
-        <h2 class="text-sm font-bold gold-text uppercase tracking-wider">NIST Finalized Post-Quantum Standards Reference (2024–2026)</h2>
-        <table class="w-full text-left text-xs font-mono-code">
-          <thead class="text-gray-400 border-b border-zinc-800">
-            <tr>
-              <th class="py-2 pr-3">Standard</th>
-              <th class="py-2 pr-3">Algorithm</th>
-              <th class="py-2 pr-3">Role</th>
-              <th class="py-2 pr-3">Public Key</th>
-              <th class="py-2 pr-3">Ciphertext / Signature</th>
-              <th class="py-2">Security Level</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-zinc-800/60">
-            <tr>
-              <td class="py-2.5 pr-3 gold-text font-bold">FIPS 203</td>
-              <td class="py-2.5 pr-3">ML-KEM-768</td>
-              <td class="py-2.5 pr-3 text-gray-300">Key Encapsulation</td>
-              <td class="py-2.5 pr-3">1,184 B</td>
-              <td class="py-2.5 pr-3">1,088 B (CT)</td>
-              <td class="py-2.5 text-emerald-400">NIST Cat 3 (~AES-192)</td>
-            </tr>
-            <tr>
-              <td class="py-2.5 pr-3 gold-text font-bold">FIPS 203</td>
-              <td class="py-2.5 pr-3">ML-KEM-1024</td>
-              <td class="py-2.5 pr-3 text-gray-300">CNSA 2.0 KEM</td>
-              <td class="py-2.5 pr-3">1,568 B</td>
-              <td class="py-2.5 pr-3">1,568 B (CT)</td>
-              <td class="py-2.5 text-emerald-400">NIST Cat 5 (~AES-256)</td>
-            </tr>
-            <tr>
-              <td class="py-2.5 pr-3 gold-text font-bold">FIPS 204</td>
-              <td class="py-2.5 pr-3">ML-DSA-65</td>
-              <td class="py-2.5 pr-3 text-gray-300">Digital Signature</td>
-              <td class="py-2.5 pr-3">1,952 B</td>
-              <td class="py-2.5 pr-3">3,309 B (Sig)</td>
-              <td class="py-2.5 text-emerald-400">NIST Cat 3 (~AES-192)</td>
-            </tr>
-            <tr>
-              <td class="py-2.5 pr-3 gold-text font-bold">FIPS 205</td>
-              <td class="py-2.5 pr-3">SLH-DSA-128s</td>
-              <td class="py-2.5 pr-3 text-gray-300">Hash-Based Sig</td>
-              <td class="py-2.5 pr-3">32 B</td>
-              <td class="py-2.5 pr-3">7,856 B (Sig)</td>
-              <td class="py-2.5 text-amber-300">NIST Cat 1 (Conservative)</td>
-            </tr>
-            <tr class="text-gray-500">
-              <td class="py-2.5 pr-3">Legacy</td>
-              <td class="py-2.5 pr-3">RSA-2048 / ECDSA</td>
-              <td class="py-2.5 pr-3">Deprecated</td>
-              <td class="py-2.5 pr-3">256 B / 65 B</td>
-              <td class="py-2.5 pr-3">256 B / 64 B</td>
-              <td class="py-2.5 text-red-400">Broken by Shor's Alg.</td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
-    </div>
+    <!-- ==================== VIEW 3: OPTICAL DIGITAL TWIN & PHOTON MICROSCOPE ==================== -->
+    <section id="view-twin" class="hidden space-y-6">
+      <div class="glass p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold aurora-text">Quantum Optical Digital Twin</h2>
+            <p class="text-xs text-gray-400">Live photon wavepackets traveling through optical fiber (Alice → Eve → Bob)</p>
+          </div>
+          <button onclick="replayFiber()" class="cta-btn px-4 py-2 rounded-xl text-xs">Replay Wavepackets</button>
+        </div>
+        <div class="rounded-2xl overflow-hidden border border-amber-400/30 bg-[#03030a]">
+          <canvas id="fiberCanvas" width="1100" height="300" class="w-full h-72"></canvas>
+        </div>
+      </div>
 
-  </div>
+      <div class="glass p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold gold-text">Photon-by-Photon Microscope</h3>
+            <p id="photonSummary" class="text-xs text-gray-400">Execute a transaction in Quantum Pay to inspect raw qubits.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-xs font-semibold">
+            <button onclick="setPhotonFilter('all')" id="pf-all" class="px-3 py-1.5 rounded-lg bg-amber-400/20 border border-amber-400/50 text-amber-200">All</button>
+            <button onclick="setPhotonFilter('kept')" id="pf-kept" class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-gray-300">Sifted Kept</button>
+            <button onclick="setPhotonFilter('err')" id="pf-err" class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-gray-300">Errors</button>
+            <button onclick="setPhotonFilter('eve')" id="pf-eve" class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-gray-300">Eve Hits</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto max-h-96 overflow-y-auto rounded-xl border border-white/10">
+          <table class="w-full text-left text-xs mono">
+            <thead class="bg-[#09091a] text-gray-400 sticky top-0 border-b border-white/10">
+              <tr>
+                <th class="py-2.5 px-3">#</th><th class="py-2.5 px-3">Alice</th><th class="py-2.5 px-3">Photon</th>
+                <th class="py-2.5 px-3">Eve</th><th class="py-2.5 px-3">Noise</th><th class="py-2.5 px-3">Bob</th><th class="py-2.5 px-3">Result</th>
+              </tr>
+            </thead>
+            <tbody id="photonBody" class="divide-y divide-white/5">
+              <tr><td colspan="7" class="py-8 text-center text-gray-500">No photons captured yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: THREAT RADAR & BENCHMARK LAB ==================== -->
+    <section id="view-radar" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass p-6 space-y-4">
+          <h2 class="text-lg font-extrabold aurora-text">Live QBER Threat Telemetry</h2>
+          <div class="h-64"><canvas id="qberChart"></canvas></div>
+        </div>
+
+        <div class="glass p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg font-extrabold gold-text">Cryptographic Latency Lab</h2>
+            <button onclick="runBench()" class="cta-btn px-4 py-2 rounded-xl text-xs">Run 15-Trial Bench</button>
+          </div>
+          <div id="benchResult" class="text-xs mono text-cyan-200 p-3 rounded-xl bg-black/40 border border-white/10">
+            Click "Run 15-Trial Bench" to benchmark BB84 simulation vs KEM vs full Hybrid sealing.
+          </div>
+          <div class="h-52"><canvas id="benchChart"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: AUDIT VAULT & RECEIPTS ==================== -->
+    <section id="view-vault" class="hidden space-y-6">
+      <div class="glass p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold aurora-text">Tamper-Evident Sovereign Audit Vault</h2>
+            <p id="vaultStatus" class="text-xs text-gray-400 mt-0.5">SHA3-256 / SHA-256 hash-chained records with zero plaintext exposure.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="verifyVault()" class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-xs font-bold text-emerald-200">✓ Verify Audit Chain</button>
+            <button id="tamperBtn" onclick="simulateTamper()" class="hidden px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/50 text-xs font-bold text-rose-200">⚠ Simulate Tamper</button>
+            <button onclick="exportCSV()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-amber-400/35 text-xs font-bold text-amber-200">⬇ CSV Export</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-white/10">
+          <table class="w-full text-left text-xs mono">
+            <thead class="bg-[#09091a] text-gray-400 border-b border-white/10">
+              <tr>
+                <th class="py-3 px-3">Time</th><th class="py-3 px-3">Session</th><th class="py-3 px-3">QBER</th>
+                <th class="py-3 px-3">Noise/Eve</th><th class="py-3 px-3">Risk</th><th class="py-3 px-3">Status</th>
+                <th class="py-3 px-3">Key FP</th><th class="py-3 px-3">Row Hash</th>
+              </tr>
+            </thead>
+            <tbody id="vaultBody" class="divide-y divide-white/5"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 6: GMAIL & SECURITY SETTINGS ==================== -->
+    <section id="view-gmail" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Local FastAPI Gmail SMTP Tester -->
+        <div class="glass p-6 space-y-4">
+          <h2 class="text-lg font-extrabold aurora-text">1. Local Python Gmail SMTP Engine</h2>
+          <p class="text-xs text-gray-300 leading-relaxed">
+            When running on your laptop (<code class="text-amber-300">http://127.0.0.1:8000</code>), QuantumShield sends real branded HTML emails directly through Gmail SMTP SSL using <code class="text-cyan-300">.env</code>.
+          </p>
+          <div id="smtpDetailBox" class="p-3.5 rounded-xl bg-black/50 border border-white/10 text-xs mono text-gray-300">Checking backend SMTP status...</div>
+          <div class="flex gap-2">
+            <input id="testEmailInput" type="email" placeholder="yourname@gmail.com"
+              class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#09091a] border border-white/15 text-sm focus:outline-none focus:border-cyan-400" />
+            <button onclick="sendTestEmail()" class="cta-btn px-4 py-2.5 rounded-xl text-xs whitespace-nowrap">Send Test Gmail</button>
+          </div>
+          <div id="testEmailResult" class="text-xs mono text-gray-400"></div>
+        </div>
+
+        <!-- Optional EmailJS for GitHub Pages -->
+        <div class="glass-violet p-6 space-y-4">
+          <h2 class="text-lg font-extrabold text-cyan-200">2. GitHub Pages Real Gmail Relay (Optional EmailJS)</h2>
+          <p class="text-xs text-gray-300 leading-relaxed">
+            Because GitHub Pages cannot run Python SMTP, you can optionally link a free <strong>EmailJS</strong> account right here in your browser to send real Gmail notifications even from your public <code class="text-amber-300">github.io</code> website.
+          </p>
+          <div class="space-y-2.5 text-xs">
+            <input id="ejsPublic" type="text" placeholder="EmailJS Public Key (e.g. user_xxxxxx)" class="w-full px-3 py-2 rounded-xl bg-[#09091a] border border-white/15 mono" />
+            <input id="ejsService" type="text" placeholder="EmailJS Service ID (e.g. service_gmail)" class="w-full px-3 py-2 rounded-xl bg-[#09091a] border border-white/15 mono" />
+            <input id="ejsTemplate" type="text" placeholder="EmailJS Template ID (e.g. template_qs360)" class="w-full px-3 py-2 rounded-xl bg-[#09091a] border border-white/15 mono" />
+            <button onclick="saveEmailJS()" class="w-full py-2.5 rounded-xl bg-cyan-400/20 hover:bg-cyan-400/30 border border-cyan-400/50 text-cyan-200 font-bold">
+              Save EmailJS Keys in Browser
+            </button>
+          </div>
+          <div id="ejsStatus" class="text-[11px] mono text-gray-400">Saved locally in your browser only.</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MOBILE BOTTOM APP BAR -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-[#080818]/95 border-t border-white/10 backdrop-blur-xl flex justify-around py-2 px-1 z-40 text-[10px] font-semibold">
+    <button onclick="goView('home')" class="flex flex-col items-center gap-0.5 text-amber-300"><span class="text-base">🌐</span>Grid</button>
+    <button onclick="goView('pay')" class="flex flex-col items-center gap-0.5 text-emerald-300"><span class="text-base">💸</span>Pay</button>
+    <button onclick="goView('twin')" class="flex flex-col items-center gap-0.5 text-cyan-300"><span class="text-base">⚛️</span>Twin</button>
+    <button onclick="goView('vault')" class="flex flex-col items-center gap-0.5 text-violet-300"><span class="text-base">🔐</span>Vault</button>
+    <button onclick="goView('gmail')" class="flex flex-col items-center gap-0.5 text-pink-300"><span class="text-base">📧</span>Gmail</button>
+  </nav>
 
   <script>
     const QBER_LIMIT = 11.0;
-    const VAULT_KEY = "qs360_sovereign_vault_v2";
-    let STATIC_MODE = false;
-    let latestLogs = [];
-    let photonFilter = "all";
-    let animId = null;
+    const VAULT_KEY = "qs360_bharat_vault_v3";
+    const STATS_KEY = "qs360_bharat_stats_v3";
+    const EJS_KEY = "qs360_emailjs_cfg";
 
-    function switchTab(name) {
-      ["soc", "twin", "bb84", "bench", "vault", "pqc"].forEach(t => {
-        document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
-        const btn = document.getElementById("btn-" + t);
-        btn.className = "tab-btn px-4 py-2 rounded-xl text-xs font-semibold " + (t === name ? "tab-active" : "tab-idle");
+    let STATIC_MODE = false;
+    let currentTxType = "TRANSFER";
+    let selectedQubits = 64;
+    let latestLogs = [];
+    let latestReceipt = null;
+    let photonFilter = "all";
+    let fiberAnimId = null;
+
+    function goView(v) {
+      ["home", "pay", "twin", "radar", "vault", "gmail"].forEach(id => {
+        document.getElementById("view-" + id).classList.toggle("hidden", id !== v);
+        const nav = document.getElementById("nav-" + id);
+        if (nav) {
+          nav.classList.toggle("active", id === v);
+          nav.classList.toggle("text-gray-300", id !== v);
+        }
       });
-      if (name === "twin") replayFiber();
+      if (v === "twin") replayFiber();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function applyPreset(qubits, noise, eve, msg) {
-      document.getElementById("qubitSlider").value = qubits;
-      document.getElementById("qubitVal").textContent = qubits;
+    function setTxMode(mode) {
+      currentTxType = mode;
+      const isT = mode === "TRANSFER";
+      document.getElementById("mode-transfer").className = isT ? "px-4 py-2 rounded-lg bg-gradient-to-r from-amber-400 to-emerald-400 text-black" : "px-4 py-2 rounded-lg text-gray-300";
+      document.getElementById("mode-message").className = !isT ? "px-4 py-2 rounded-lg bg-gradient-to-r from-violet-500 to-cyan-400 text-black" : "px-4 py-2 rounded-lg text-gray-300";
+      document.getElementById("amountWrapper").classList.toggle("hidden", !isT);
+      document.getElementById("msgLabel").textContent = isT ? "Payment Remark / Encrypted Note" : "Confidential Quantum Message";
+      document.getElementById("msgInput").value = isT
+        ? "Instant Quantum RTGS Settlement — Invoice #QS-2026"
+        : "TOP SECRET: Quantum key verified. Authorize Bharat Grid Node-4 deployment.";
+    }
+
+    function selectTier(q, id) {
+      selectedQubits = q;
+      ["tier64", "tier128", "tier256"].forEach(t => document.getElementById(t).classList.toggle("selected", t === id));
+    }
+
+    function setAttack(noise, eve) {
       document.getElementById("noiseSlider").value = noise;
       document.getElementById("noiseVal").textContent = noise + "%";
       document.getElementById("eveSlider").value = eve;
       document.getElementById("eveVal").textContent = eve + "%";
-      document.getElementById("msgInput").value = msg;
+    }
+
+    function quickDemoAttack() {
+      goView("pay");
+      setTxMode("TRANSFER");
+      setAttack(0, 80);
       executeTransmit();
     }
 
-    function addSocLog(tag, msg, color = "text-gray-300") {
-      const box = document.getElementById("socLog");
-      const time = new Date().toTimeString().slice(0, 8);
-      const line = document.createElement("div");
-      line.className = color;
-      line.textContent = `[${time}] [${tag}] ${msg}`;
-      box.prepend(line);
+    function showToast(msg, type = "info") {
+      const box = document.getElementById("globalToast");
+      const styles = {
+        success: "bg-emerald-950/90 border-emerald-400/60 text-emerald-100",
+        danger: "bg-rose-950/90 border-rose-500/70 text-rose-100",
+        info: "bg-violet-950/90 border-amber-400/50 text-amber-100"
+      };
+      box.className = "p-4 rounded-2xl border flex items-center justify-between gap-3 text-sm font-medium shadow-2xl " + (styles[type] || styles.info);
+      document.getElementById("globalToastText").textContent = msg;
+      box.classList.remove("hidden");
+    }
+
+    // ---- Animated All-India Quantum Network Canvas ----
+    function startIndiaGrid() {
+      const c = document.getElementById("indiaGridCanvas");
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      const nodes = [
+        { name: "DELHI", x: 310, y: 65, col: "#f5c542" },
+        { name: "MUMBAI", x: 175, y: 175, col: "#00d4ff" },
+        { name: "HYDERABAD", x: 335, y: 190, col: "#00e5a0" },
+        { name: "GUNTUR", x: 405, y: 215, col: "#f5c542" },
+        { name: "BENGALURU", x: 280, y: 255, col: "#a78bfa" },
+        { name: "CHENNAI", x: 390, y: 270, col: "#00d4ff" },
+        { name: "KOLKATA", x: 520, y: 145, col: "#ff79c6" }
+      ];
+      const links = [[0,1],[0,2],[0,6],[1,2],[1,4],[2,3],[2,4],[2,6],[3,5],[4,5],[6,3]];
+      let frame = 0;
+
+      function render() {
+        ctx.fillStyle = "#04040d";
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        // Subtle radar rings
+        ctx.strokeStyle = "rgba(109, 40, 217, 0.16)";
+        ctx.lineWidth = 1;
+        [70, 140, 220].forEach(r => {
+          ctx.beginPath(); ctx.arc(340, 170, r, 0, Math.PI * 2); ctx.stroke();
+        });
+
+        // Fiber Links + Traveling Quantum Photons
+        links.forEach(([a, b], idx) => {
+          const n1 = nodes[a], n2 = nodes[b];
+          ctx.strokeStyle = "rgba(0, 212, 255, 0.22)";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(n1.x, n1.y); ctx.lineTo(n2.x, n2.y); ctx.stroke();
+
+          const prog = ((frame * 0.008 + idx * 0.17) % 1);
+          const px = n1.x + (n2.x - n1.x) * prog;
+          const py = n1.y + (n2.y - n1.y) * prog;
+          ctx.fillStyle = idx % 2 === 0 ? "#00e5a0" : "#f5c542";
+          ctx.shadowBlur = 10; ctx.shadowColor = ctx.fillStyle;
+          ctx.beginPath(); ctx.arc(px, py, 3.2, 0, Math.PI * 2); ctx.fill();
+          ctx.shadowBlur = 0;
+        });
+
+        // City Nodes
+        nodes.forEach(n => {
+          ctx.fillStyle = n.col;
+          ctx.shadowBlur = 14; ctx.shadowColor = n.col;
+          ctx.beginPath(); ctx.arc(n.x, n.y, 6, 0, Math.PI * 2); ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = "#e2e8f0";
+          ctx.font = "bold 10px JetBrains Mono, monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(n.name, n.x, n.y - 12);
+        });
+
+        ctx.fillStyle = "#00e5a0";
+        ctx.font = "bold 11px JetBrains Mono, monospace";
+        ctx.textAlign = "left";
+        ctx.fillText("BHARAT QUANTUM BACKBONE • 7 ACTIVE SOVEREIGN NODES • QBER < 11%", 16, 24);
+
+        frame++;
+        requestAnimationFrame(render);
+      }
+      render();
     }
 
     // ---- Charts ----
@@ -549,117 +723,76 @@
       data: {
         labels: [],
         datasets: [
-          { label: "QBER %", data: [], borderColor: "#d4af37", backgroundColor: "rgba(212,175,55,0.16)", fill: true, tension: 0.35, pointBackgroundColor: "#f6d365", pointRadius: 3 },
-          { label: "11% Abort Bound", data: [], borderColor: "#ef4444", borderDash: [6, 4], pointRadius: 0, borderWidth: 1.5 }
+          { label: "QBER %", data: [], borderColor: "#f5c542", backgroundColor: "rgba(245,197,66,0.18)", fill: true, tension: 0.35, pointRadius: 4, pointBackgroundColor: "#00e5a0" },
+          { label: "11% Shor-Preskill Limit", data: [], borderColor: "#ff2e63", borderDash: [6, 4], pointRadius: 0 }
         ]
       },
       options: {
         responsive: true, maintainAspectRatio: false,
         scales: {
-          y: { beginAtZero: true, max: 40, grid: { color: "rgba(255,255,255,0.06)" }, ticks: { color: "#9ca3af", font: { size: 10 } } },
-          x: { grid: { color: "rgba(255,255,255,0.04)" }, ticks: { color: "#9ca3af", font: { size: 10 } } }
+          y: { beginAtZero: true, max: 40, grid: { color: "rgba(255,255,255,0.06)" }, ticks: { color: "#9ca3af" } },
+          x: { grid: { color: "rgba(255,255,255,0.04)" }, ticks: { color: "#9ca3af" } }
         },
-        plugins: { legend: { labels: { color: "#d1d5db", font: { size: 11 } } } }
+        plugins: { legend: { labels: { color: "#e5e7eb" } } }
       }
     });
 
     const benchChart = new Chart(document.getElementById("benchChart"), {
       type: "bar",
       data: {
-        labels: ["BB84 Simulation (ms)", "PQC / Key Step (ms)", "Full Hybrid Pipeline (ms)"],
-        datasets: [{ label: "Average Latency (ms)", data: [0, 0, 0], backgroundColor: ["#38bdf8", "#d4af37", "#10b981"], borderRadius: 8 }]
+        labels: ["BB84 QKD Sim (ms)", "ML-KEM / PQC (ms)", "Full Hybrid Seal (ms)"],
+        datasets: [{ label: "Latency (ms)", data: [0, 0, 0], backgroundColor: ["#00d4ff", "#a78bfa", "#00e5a0"], borderRadius: 10 }]
       },
       options: {
         responsive: true, maintainAspectRatio: false,
         scales: {
           y: { beginAtZero: true, grid: { color: "rgba(255,255,255,0.06)" }, ticks: { color: "#9ca3af" } },
-          x: { grid: { display: false }, ticks: { color: "#d1d5db" } }
+          x: { grid: { display: false }, ticks: { color: "#e5e7eb" } }
         },
-        plugins: { legend: { labels: { color: "#d1d5db" } } }
+        plugins: { legend: { labels: { color: "#e5e7eb" } } }
       }
     });
 
-    // ---- Static GitHub Pages Fallback Engine ----
-    function makeRng(seed) {
-      if (seed === null || Number.isNaN(seed)) return () => Math.random();
-      let a = seed >>> 0;
-      return () => {
-        a |= 0; a = a + 0x6D2B79F5 | 0;
-        let t = Math.imul(a ^ a >>> 15, 1 | a);
-        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-        return ((t ^ t >>> 14) >>> 0) / 4294967296;
-      };
-    }
-
+    // ---- Browser Crypto & BB84 Engine (GitHub Pages Fallback) ----
     async function sha256Hex(str) {
       const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
     }
-
     function bytesToB64(bytes) {
-      let s = "";
-      for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
-      return btoa(s);
+      let s = ""; for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]); return btoa(s);
     }
-
     function photonLabel(bit, basis) {
-      if (basis === "+") return bit === 0 ? "↑ (|0⟩)" : "→ (|1⟩)";
-      return bit === 0 ? "↗ (|+⟩)" : "↖ (|-⟩)";
+      return basis === "+" ? (bit === 0 ? "↑ (|0⟩)" : "→ (|1⟩)") : (bit === 0 ? "↗ (|+⟩)" : "↖ (|-⟩)");
     }
 
-    async function runLocalBB84(numQubits, eveProb, noiseProb, seed) {
-      const rng = makeRng(seed);
-      const logs = [];
-      const siftedBits = [];
+    async function runLocalBB84(numQubits, eveProb, noiseProb) {
+      const logs = [], sifted = [];
       let errors = 0, noiseEvents = 0;
-
       for (let i = 0; i < numQubits; i++) {
-        const aliceBit = rng() < 0.5 ? 0 : 1;
-        const aliceBasis = rng() < 0.5 ? "+" : "×";
-        let txBit = aliceBit, txBasis = aliceBasis;
-        let eveBasis = "-", eveBit = "-";
-
-        if (rng() < eveProb) {
-          eveBasis = rng() < 0.5 ? "+" : "×";
-          eveBit = (eveBasis === txBasis) ? txBit : (rng() < 0.5 ? 0 : 1);
-          txBit = eveBit; txBasis = eveBasis;
+        const ab = Math.random() < 0.5 ? 0 : 1;
+        const aB = Math.random() < 0.5 ? "+" : "×";
+        let tb = ab, tB = aB, eB = "-", eb = "-";
+        if (Math.random() < eveProb) {
+          eB = Math.random() < 0.5 ? "+" : "×";
+          eb = eB === tB ? tb : (Math.random() < 0.5 ? 0 : 1);
+          tb = eb; tB = eB;
         }
-        const noiseFlip = rng() < noiseProb;
-        if (noiseFlip) { txBit = 1 - txBit; noiseEvents++; }
-
-        const bobBasis = rng() < 0.5 ? "+" : "×";
-        const bobBit = (bobBasis === txBasis) ? txBit : (rng() < 0.5 ? 0 : 1);
-        const matched = (aliceBasis === bobBasis);
-        let isErr = false;
-        if (matched) {
-          siftedBits.push(bobBit);
-          if (aliceBit !== bobBit) { errors++; isErr = true; }
-        }
-        logs.push({
-          index: i + 1, alice_bit: aliceBit, alice_basis: aliceBasis,
-          photon_state: photonLabel(aliceBit, aliceBasis),
-          eve_basis: eveBasis, eve_bit: eveBit, noise_flip: noiseFlip,
-          bob_basis: bobBasis, bob_bit: bobBit, matched, error: isErr
-        });
+        const nf = Math.random() < noiseProb;
+        if (nf) { tb = 1 - tb; noiseEvents++; }
+        const bB = Math.random() < 0.5 ? "+" : "×";
+        const bb = bB === tB ? tb : (Math.random() < 0.5 ? 0 : 1);
+        const matched = aB === bB;
+        let err = false;
+        if (matched) { sifted.push(bb); if (ab !== bb) { errors++; err = true; } }
+        logs.push({ index: i + 1, alice_bit: ab, alice_basis: aB, photon_state: photonLabel(ab, aB), eve_basis: eB, eve_bit: eb, noise_flip: nf, bob_basis: bB, bob_bit: bb, matched, error: err });
       }
-
-      const qber = siftedBits.length ? Number(((errors / siftedBits.length) * 100).toFixed(2)) : 0;
-      const aborted = qber > QBER_LIMIT || siftedBits.length === 0;
-      const finalKeyHex = aborted ? "" : await sha256Hex(siftedBits.join(""));
-      return { num_qubits: numQubits, sifted_key_length: siftedBits.length, errors, noise_events: noiseEvents, qber_percent: qber, aborted, final_key_hex: finalKeyHex, logs };
-    }
-
-    function evalThreatLocal(qber, errors, eveProb) {
-      let score = Math.min(100, Math.floor((qber / 25.0) * 75));
-      if (errors > 0) score = Math.min(100, score + 8);
-      if (eveProb > 0 && qber > QBER_LIMIT) score = Math.max(score, 85);
-      if (qber > QBER_LIMIT) return { score, severity: "CRITICAL", verdict: "CRITICAL: QBER Exceeded 11% Bound — Active Interception or Severe Noise" };
-      if (qber >= 5.0) return { score, severity: "WARNING", verdict: "WARNING: Elevated QBER — Monitor Fiber Attenuation & Noise" };
-      return { score, severity: "SAFE", verdict: "CLEAR: Channel QBER Within Quantum Security Bound" };
+      const qber = sifted.length ? Number(((errors / sifted.length) * 100).toFixed(2)) : 0;
+      const aborted = qber > QBER_LIMIT || sifted.length === 0;
+      return { num_qubits: numQubits, sifted_key_length: sifted.length, errors, noise_events: noiseEvents, qber_percent: qber, aborted, final_key_hex: aborted ? "" : await sha256Hex(sifted.join("")), logs };
     }
 
     async function webCryptoSeal(keyHex, plaintext, sessionId) {
-      const keyMat = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(keyHex + "|ML-KEM-768-SIM|" + sessionId));
+      const keyMat = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(keyHex + "|ML-KEM-768|" + sessionId));
       const key = await crypto.subtle.importKey("raw", keyMat, "AES-GCM", false, ["encrypt", "decrypt"]);
       const iv = crypto.getRandomValues(new Uint8Array(12));
       const aad = new TextEncoder().encode(sessionId);
@@ -669,56 +802,86 @@
       return { ct: bytesToB64(new Uint8Array(ctBuf)), nonce: bytesToB64(iv), pt: new TextDecoder().decode(ptBuf), fp };
     }
 
-    function getLocalVault() {
-      try { return JSON.parse(localStorage.getItem(VAULT_KEY) || "[]"); } catch { return []; }
-    }
+    function getLocalVault() { try { return JSON.parse(localStorage.getItem(VAULT_KEY) || "[]"); } catch { return []; } }
+    function getStats() { try { return JSON.parse(localStorage.getItem(STATS_KEY) || '{"volume":0,"emails":0}'); } catch { return { volume: 0, emails: 0 }; } }
+    function saveStats(s) { localStorage.setItem(STATS_KEY, JSON.stringify(s)); }
 
     function canonicalRow(r) {
       return JSON.stringify({
         session_id: r.session_id, timestamp: r.timestamp, ciphertext_b64: r.ciphertext_b64,
         num_qubits: r.num_qubits, eve_probability: r.eve_probability, channel_noise: r.channel_noise,
         qber_percent: r.qber_percent, ai_risk_score: r.ai_risk_score, status: r.status,
-        key_rotated: r.key_rotated, old_fingerprint: r.old_fingerprint, new_fingerprint: r.new_fingerprint,
-        pqc_algorithm: r.pqc_algorithm
+        key_rotated: r.key_rotated, old_fingerprint: r.old_fingerprint, new_fingerprint: r.new_fingerprint
       });
+    }
+
+    async function tryEmailJS(payload, sessionId, status, qber, fp) {
+      let cfg = null;
+      try { cfg = JSON.parse(localStorage.getItem(EJS_KEY) || "null"); } catch {}
+      if (!cfg || !cfg.pub || !cfg.srv || !cfg.tpl || !window.emailjs) {
+        return { sent: false, mode: "STATIC_HINT", detail: "Run local FastAPI (.env) or add EmailJS keys in Gmail Setup tab for live GitHub Pages emails." };
+      }
+      try {
+        emailjs.init({ publicKey: cfg.pub });
+        await emailjs.send(cfg.srv, cfg.tpl, {
+          to_email: payload.recipient_email,
+          to_name: payload.recipient_name,
+          from_name: payload.sender_name,
+          tx_type: payload.tx_type,
+          amount_inr: payload.tx_type === "TRANSFER" ? `₹${Number(payload.amount_inr).toLocaleString("en-IN")}` : "N/A",
+          message: payload.message,
+          session_id: sessionId,
+          status,
+          qber_percent: qber + "%",
+          key_fingerprint: fp
+        });
+        return { sent: true, mode: "EMAILJS", detail: `Real Gmail sent via EmailJS to ${payload.recipient_email}` };
+      } catch (err) {
+        return { sent: false, mode: "EMAILJS_ERR", detail: "EmailJS error: " + (err.text || err.message || err) };
+      }
     }
 
     async function executeLocalTransmit(payload) {
       const sessionId = "QS-" + Math.random().toString(16).slice(2, 10).toUpperCase();
-      const bb84 = await runLocalBB84(payload.num_qubits, payload.eve_probability, payload.channel_noise, payload.seed);
-      const ai = evalThreatLocal(bb84.qber_percent, bb84.errors, payload.eve_probability);
+      const fullText = payload.tx_type === "TRANSFER"
+        ? `[₹${Number(payload.amount_inr).toLocaleString("en-IN")} TRANSFER] ${payload.sender_name} -> ${payload.recipient_name}: ${payload.message}`
+        : `[SECURE MSG] ${payload.sender_name} -> ${payload.recipient_name}: ${payload.message}`;
+
+      const bb84 = await runLocalBB84(payload.num_qubits, payload.eve_probability, payload.channel_noise);
+      let risk = Math.min(100, Math.floor((bb84.qber_percent / 25.0) * 75) + (bb84.errors > 0 ? 8 : 0));
+      if (payload.eve_probability > 0 && bb84.qber_percent > QBER_LIMIT) risk = Math.max(risk, 88);
+
       const oldFp = bb84.final_key_hex ? (await sha256Hex(bb84.final_key_hex)).slice(0, 16).toUpperCase() : "ABORTED_KEY";
-      let newFp = oldFp, ciphertext = null, nonce = null, decrypted = null, keyRotated = false, notification = null, status = "SECURE";
+      let newFp = oldFp, ct = null, nonce = null, pt = null, rotated = false, status = "SECURE", notification = null;
 
       if (bb84.aborted) {
         status = "BREACH_DETECTED";
-        notification = {
-          title: "SOC ALERT: QBER Threshold Exceeded!",
-          body: `QBER hit ${bb84.qber_percent}% (limit ${QBER_LIMIT}%). Compromised key revoked.`
-        };
+        notification = { title: "SOC ALERT: Optical Interception Detected!", body: `QBER hit ${bb84.qber_percent}% (>11%). Compromised key revoked.` };
         if (payload.auto_rotate) {
-          const rot = await runLocalBB84(payload.num_qubits, 0.0, payload.channel_noise, null);
+          const rot = await runLocalBB84(payload.num_qubits, 0, payload.channel_noise);
           if (!rot.aborted && rot.final_key_hex) {
-            const sealed = await webCryptoSeal(rot.final_key_hex, payload.message, sessionId + "-ROT");
-            ciphertext = sealed.ct; nonce = sealed.nonce; decrypted = sealed.pt; newFp = sealed.fp;
-            keyRotated = true; status = "ROTATED_AND_SECURED";
-            notification.body += ` Self-healed via hybrid key rotation (${newFp}).`;
+            const s = await webCryptoSeal(rot.final_key_hex, fullText, sessionId + "-ROT");
+            ct = s.ct; nonce = s.nonce; pt = s.pt; newFp = s.fp; rotated = true; status = "ROTATED_AND_SECURED";
+            notification.body += ` Self-healed with fresh hybrid key ${newFp}.`;
           }
         }
       } else {
-        const sealed = await webCryptoSeal(bb84.final_key_hex, payload.message, sessionId);
-        ciphertext = sealed.ct; nonce = sealed.nonce; decrypted = sealed.pt; newFp = sealed.fp;
+        const s = await webCryptoSeal(bb84.final_key_hex, fullText, sessionId);
+        ct = s.ct; nonce = s.nonce; pt = s.pt; newFp = s.fp;
+      }
+
+      let gmail = { sent: false, mode: "DISABLED", detail: "Gmail toggle off or email empty." };
+      if (payload.notify_gmail && payload.recipient_email) {
+        gmail = await tryEmailJS(payload, sessionId, status, bb84.qber_percent, newFp);
       }
 
       const chain = getLocalVault();
       const prevHash = chain.length ? chain[chain.length - 1].row_hash : "GENESIS_0".repeat(8);
       const rec = {
         id: chain.length + 1, session_id: sessionId, timestamp: new Date().toISOString().replace("T", " ").slice(0, 19),
-        ciphertext_b64: ciphertext, nonce_b64: nonce,
-        num_qubits: payload.num_qubits, eve_probability: payload.eve_probability,
-        channel_noise: payload.channel_noise, qber_percent: bb84.qber_percent,
-        ai_risk_score: ai.score, status, key_rotated: keyRotated ? 1 : 0,
-        old_fingerprint: oldFp, new_fingerprint: newFp,
+        ciphertext_b64: ct, num_qubits: payload.num_qubits, eve_probability: payload.eve_probability,
+        channel_noise: payload.channel_noise, qber_percent: bb84.qber_percent, ai_risk_score: risk,
+        status, key_rotated: rotated ? 1 : 0, old_fingerprint: oldFp, new_fingerprint: newFp,
         pqc_algorithm: "WebCrypto-AES256GCM+MLKEM-Sim", prev_hash: prevHash
       };
       rec.row_hash = await sha256Hex(prevHash + "|" + canonicalRow(rec));
@@ -727,41 +890,32 @@
 
       const desc = chain.slice().reverse().slice(0, 25);
       return {
-        session_id: sessionId, bb84, pqc: { algorithm: rec.pqc_algorithm }, ai, notification,
-        key_rotated: keyRotated, old_fingerprint: oldFp, new_fingerprint: newFp,
-        ciphertext, decrypted_message: decrypted, status,
-        history: desc, chart_history: desc.slice(0, 12).reverse()
+        session_id: sessionId, timestamp: rec.timestamp, tx_type: payload.tx_type, amount_inr: payload.amount_inr,
+        sender_name: payload.sender_name, recipient_name: payload.recipient_name, recipient_email: payload.recipient_email,
+        bb84, ai: { score: risk }, notification, gmail, key_rotated: rotated,
+        old_fingerprint: oldFp, new_fingerprint: newFp, ciphertext: ct, decrypted_message: pt,
+        status, history: desc, chart_history: desc.slice(0, 12).reverse()
       };
     }
 
-    // ---- Core Controller ----
-    async function loadCapabilities() {
-      try {
-        const res = await fetch("/api/capabilities");
-        if (!res.ok) throw new Error("Static");
-        const data = await res.json();
-        STATIC_MODE = false;
-        document.getElementById("capBadge").textContent = data.pqc.liboqs_available
-          ? "LIVE PYTHON: Native ML-KEM / ML-DSA"
-          : "LIVE PYTHON: FastAPI + SHA3 + AES-256-GCM";
-      } catch {
-        STATIC_MODE = true;
-        document.getElementById("capBadge").textContent = "GITHUB PAGES: Browser BB84 + Web Crypto";
-        document.getElementById("tamperBtn").classList.remove("hidden");
-        document.getElementById("clearVaultBtn").classList.remove("hidden");
-      }
-    }
-
+    // ---- Main Execution with Animated 4-Stage Quantum Handshake ----
     async function executeTransmit() {
-      const seedRaw = document.getElementById("seedInput").value.trim();
       const payload = {
         message: document.getElementById("msgInput").value,
-        num_qubits: parseInt(document.getElementById("qubitSlider").value, 10),
+        tx_type: currentTxType,
+        amount_inr: currentTxType === "TRANSFER" ? Number(document.getElementById("amountInput").value || 0) : 0,
+        sender_name: document.getElementById("senderName").value || "Sender",
+        recipient_name: document.getElementById("recipientName").value || "Recipient",
+        recipient_email: document.getElementById("recipientEmail").value.trim(),
+        notify_gmail: document.getElementById("notifyGmail").checked,
+        num_qubits: selectedQubits,
         channel_noise: parseFloat(document.getElementById("noiseSlider").value) / 100.0,
         eve_probability: parseFloat(document.getElementById("eveSlider").value) / 100.0,
-        seed: seedRaw ? parseInt(seedRaw, 10) : null,
         auto_rotate: document.getElementById("autoRotate").checked
       };
+
+      const stepsBox = document.getElementById("handshakeSteps");
+      stepsBox.innerHTML = `<div class="p-2.5 rounded-xl bg-amber-500/15 border border-amber-400/50 text-amber-200 step-glow">1. Preparing ${selectedQubits} polarized photons on BB84 channel...</div>`;
 
       let d;
       if (!STATIC_MODE) {
@@ -770,61 +924,97 @@
         });
         d = await res.json();
       } else {
+        await new Promise(r => setTimeout(r, 220));
         d = await executeLocalTransmit(payload);
       }
 
       latestLogs = d.bb84.logs || [];
-      const qber = d.bb84.qber_percent;
-      const risk = d.ai.score;
+      latestReceipt = d;
 
-      document.getElementById("sessionSubtitle").textContent = `Session ${d.session_id} • ${payload.num_qubits} qubits • Noise ${Math.round(payload.channel_noise*100)}% • Eve ${Math.round(payload.eve_probability*100)}%`;
-      document.getElementById("qberStat").textContent = qber + "%";
-      document.getElementById("qberStat").className = "text-2xl font-bold font-mono-code mt-1 " + (qber > QBER_LIMIT ? "text-red-400" : qber >= 5 ? "text-amber-300" : "text-emerald-400");
-      const qBar = document.getElementById("qberBar");
-      qBar.style.width = Math.min(100, (qber / 30) * 100) + "%";
-      qBar.className = "h-full transition-all duration-300 " + (qber > QBER_LIMIT ? "bg-red-500" : qber >= 5 ? "bg-amber-400" : "bg-emerald-400");
+      const s1 = `<div class="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 step-glow">✓ 1. BB84 Sifted ${d.bb84.sifted_key_length} bits from ${selectedQubits} qubits</div>`;
+      const s2Class = d.bb84.aborted ? "bg-rose-500/20 border-rose-400/50 text-rose-200" : "bg-emerald-500/15 border-emerald-400/40 text-emerald-200";
+      const s2 = `<div class="p-2.5 rounded-xl border ${s2Class} step-glow">${d.bb84.aborted ? "⚠" : "✓"} 2. Optical QBER: ${d.bb84.qber_percent}% (${d.key_rotated ? "Breach -> Auto-Rotated Key" : d.status})</div>`;
+      const s3 = `<div class="p-2.5 rounded-xl bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 step-glow">✓ 3. Sealed via Hybrid HKDF + AES-256-GCM (FP: ${d.new_fingerprint})</div>`;
+      const gOk = d.gmail && d.gmail.sent;
+      const s4Class = gOk ? "bg-emerald-500/20 border-emerald-400/50 text-emerald-200" : "bg-amber-500/15 border-amber-400/40 text-amber-200";
+      const s4 = `<div class="p-2.5 rounded-xl border ${s4Class} step-glow">${gOk ? "📧" : "ℹ"} 4. Gmail: ${d.gmail ? d.gmail.detail : "Skipped"}</div>`;
+      stepsBox.innerHTML = s1 + s2 + s3 + s4;
 
-      document.getElementById("siftedStat").textContent = d.bb84.sifted_key_length;
-      document.getElementById("errStat").textContent = `Errors: ${d.bb84.errors ?? 0} | Noise flips: ${d.bb84.noise_events ?? 0}`;
-
-      document.getElementById("riskStat").textContent = risk + " / 100";
-      const ring = document.getElementById("riskRing");
-      ring.setAttribute("stroke-dasharray", `${risk}, 100`);
-      const ringColor = risk >= 70 ? "#ef4444" : risk >= 30 ? "#f59e0b" : "#10b981";
-      ring.setAttribute("stroke", ringColor);
-      document.getElementById("riskLabel").textContent = risk >= 70 ? "CRITICAL" : risk >= 30 ? "ELEVATED" : "CLEAR";
-      document.getElementById("riskLabel").style.color = ringColor;
-
-      document.getElementById("fpStat").textContent = d.new_fingerprint;
-      document.getElementById("rotBadge").innerHTML = d.key_rotated
-        ? `<span class="text-amber-300">Rotated from ${d.old_fingerprint.slice(0,8)}</span>`
-        : `<span class="text-gray-500">Primary channel key</span>`;
-
-      document.getElementById("pqcAlgoTag").textContent = (d.pqc && d.pqc.algorithm) ? d.pqc.algorithm : "HYBRID-AES256-GCM";
-      document.getElementById("ctBox").textContent = d.ciphertext || "TRANSMISSION ABORTED (Zero Ciphertext Emitted)";
+      // Update Receipt Card
+      document.getElementById("rcpSession").textContent = d.session_id;
+      document.getElementById("rcpAmount").textContent = payload.tx_type === "TRANSFER"
+        ? `₹${Number(payload.amount_inr).toLocaleString("en-IN")}`
+        : "QUANTUM MESSAGE";
+      document.getElementById("rcpParties").textContent = `${payload.sender_name} → ${payload.recipient_name}`;
+      document.getElementById("rcpQber").textContent = `${d.bb84.qber_percent}% | Risk ${d.ai.score}/100`;
+      document.getElementById("rcpFp").textContent = d.new_fingerprint;
+      document.getElementById("rcpGmail").textContent = gOk ? `SENT TO ${payload.recipient_email}` : (d.gmail?.mode || "NOT SENT");
+      document.getElementById("rcpGmail").className = "mono font-bold " + (gOk ? "text-[#00e5a0]" : "text-amber-300");
+      document.getElementById("ctBox").textContent = d.ciphertext || "ABORTED — ZERO CIPHERTEXT EMITTED";
       document.getElementById("ptBox").textContent = d.decrypted_message || "BLOCKED BY QBER POLICY";
-      document.getElementById("verdictBox").textContent = d.ai.verdict;
 
       const badge = document.getElementById("statusBadge");
       badge.textContent = d.status;
-      badge.className = "px-3.5 py-1 text-xs font-mono-code font-bold rounded-full border " +
-        (d.status === "SECURE" ? "bg-emerald-950 text-emerald-300 border-emerald-500/40" :
-         d.status === "ROTATED_AND_SECURED" ? "bg-amber-950 text-amber-300 border-amber-500/50" :
-         "bg-red-950 text-red-300 border-red-500/50");
+      badge.className = "px-3 py-1 rounded-full text-[11px] mono font-bold border " + (
+        d.status === "SECURE" ? "bg-emerald-500/20 text-emerald-300 border-emerald-400/50" :
+        d.status === "ROTATED_AND_SECURED" ? "bg-amber-500/20 text-amber-300 border-amber-400/50" :
+        "bg-rose-500/25 text-rose-200 border-rose-400/60"
+      );
 
-      const toast = document.getElementById("alertToast");
+      // Update Startup KPIs
+      const st = getStats();
+      if (payload.tx_type === "TRANSFER" && d.status !== "BREACH_DETECTED") st.volume += Number(payload.amount_inr || 0);
+      if (gOk) st.emails += 1;
+      saveStats(st);
+      refreshKpis(d.history);
+
       if (d.notification) {
-        document.getElementById("alertText").textContent = `${d.notification.title} — ${d.notification.body}`;
-        toast.classList.remove("hidden");
-        addSocLog("ALERT", `${d.session_id}: QBER ${qber}% > 11% -> ${d.status} (Key FP: ${d.new_fingerprint})`, "text-red-400");
+        showToast(`${d.notification.title} ${d.notification.body}`, "danger");
+      } else if (gOk) {
+        showToast(`Success! Quantum transaction ${d.session_id} sealed & real Gmail sent to ${payload.recipient_email}.`, "success");
       } else {
-        toast.classList.add("hidden");
-        addSocLog("SECURE", `${d.session_id}: Sifted ${d.bb84.sifted_key_length}b | QBER ${qber}% | Sealed AES-256-GCM (FP: ${d.new_fingerprint})`, "text-emerald-400");
+        showToast(`Transaction ${d.session_id} sealed securely with hybrid key ${d.new_fingerprint}.`, "success");
       }
 
       renderTable(d.history);
       renderPhotons();
       updateQberChart(d.chart_history);
+    }
+
+    function downloadReceipt() {
+      if (!latestReceipt) { showToast("Execute a transaction first to download a receipt.", "info"); return; }
+      const r = latestReceipt;
+      const content = [
+        "====================================================",
+        "        QUANTUMSHIELD 360 — SOVEREIGN RECEIPT       ",
+        "====================================================",
+        `Session ID      : ${r.session_id}`,
+        `Timestamp       : ${r.timestamp}`,
+        `Type            : ${r.tx_type}`,
+        `Amount (INR)    : ₹${Number(r.amount_inr || 0).toLocaleString("en-IN")}`,
+        `Sender          : ${r.sender_name}`,
+        `Recipient       : ${r.recipient_name} (${r.recipient_email || "N/A"})`,
+        `Status          : ${r.status}`,
+        `Optical QBER    : ${r.bb84.qber_percent}% (Limit 11.0%)`,
+        `Hybrid Key FP   : ${r.new_fingerprint}`,
+        `Gmail Dispatch  : ${r.gmail?.detail || "N/A"}`,
+        `AES-GCM Cipher  : ${r.ciphertext || "ABORTED"}`,
+        `Decrypted Text  : ${r.decrypted_message || "BLOCKED"}`,
+        "===================================================="
+      ].join("\n");
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `${r.session_id}_receipt.txt`; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function refreshKpis(rows) {
+      const st = getStats();
+      document.getElementById("kpiVolume").textContent = "₹" + Number(st.volume || 0).toLocaleString("en-IN");
+      document.getElementById("kpiSessions").textContent = rows.length;
+      document.getElementById("kpiThreats").textContent = rows.filter(r => r.qber_percent > QBER_LIMIT).length;
+      document.getElementById("kpiEmails").textContent = st.emails || 0;
     }
 
     function updateQberChart(rows) {
@@ -837,7 +1027,9 @@
     function setPhotonFilter(f) {
       photonFilter = f;
       ["all", "kept", "err", "eve"].forEach(k => {
-        document.getElementById("pf-" + k).className = "px-3 py-1 rounded-lg " + (k === f ? "tab-active" : "tab-idle");
+        document.getElementById("pf-" + k).className = k === f
+          ? "px-3 py-1.5 rounded-lg bg-amber-400/20 border border-amber-400/50 text-amber-200"
+          : "px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-gray-300";
       });
       renderPhotons();
     }
@@ -845,245 +1037,219 @@
     function renderPhotons() {
       const body = document.getElementById("photonBody");
       if (!latestLogs.length) return;
-      const keptCount = latestLogs.filter(l => l.matched).length;
-      const errCount = latestLogs.filter(l => l.error).length;
-      const eveCount = latestLogs.filter(l => l.eve_bit !== "-").length;
       document.getElementById("photonSummary").textContent =
-        `Captured ${latestLogs.length} photons • ${keptCount} basis matches • ${errCount} bit errors • ${eveCount} Eve intercepts`;
-
-      let filtered = latestLogs;
-      if (photonFilter === "kept") filtered = latestLogs.filter(l => l.matched);
-      if (photonFilter === "err") filtered = latestLogs.filter(l => l.error);
-      if (photonFilter === "eve") filtered = latestLogs.filter(l => l.eve_bit !== "-");
-
-      body.innerHTML = filtered.slice(0, 80).map(l => `
-        <tr class="${l.error ? 'bg-red-950/35' : 'hover:bg-zinc-900/50'}">
-          <td class="py-1.5 px-3 text-gray-500">${l.index}</td>
-          <td class="py-1.5 px-3">${l.alice_bit}</td>
-          <td class="py-1.5 px-3 gold-text">${l.alice_basis}</td>
-          <td class="py-1.5 px-3">${l.photon_state}</td>
-          <td class="py-1.5 px-3 ${l.eve_bit !== '-' ? 'text-red-400 font-bold' : 'text-gray-600'}">${l.eve_bit !== '-' ? l.eve_basis + ' → ' + l.eve_bit : '—'}</td>
-          <td class="py-1.5 px-3 ${l.noise_flip ? 'text-amber-400 font-bold' : 'text-gray-600'}">${l.noise_flip ? 'FLIP' : '—'}</td>
-          <td class="py-1.5 px-3 gold-text">${l.bob_basis}</td>
-          <td class="py-1.5 px-3">${l.bob_bit}</td>
-          <td class="py-1.5 px-3 ${l.matched ? (l.error ? 'text-red-400 font-bold' : 'text-emerald-400 font-bold') : 'text-gray-500'}">${l.matched ? (l.error ? 'ERROR' : 'KEEP') : 'DROP'}</td>
+        `Showing ${latestLogs.length} photons • ${latestLogs.filter(l => l.matched).length} sifted • ${latestLogs.filter(l => l.error).length} errors • ${latestLogs.filter(l => l.eve_bit !== "-").length} Eve intercepts`;
+      let list = latestLogs;
+      if (photonFilter === "kept") list = list.filter(l => l.matched);
+      if (photonFilter === "err") list = list.filter(l => l.error);
+      if (photonFilter === "eve") list = list.filter(l => l.eve_bit !== "-");
+      body.innerHTML = list.slice(0, 80).map(l => `
+        <tr class="${l.error ? 'bg-rose-950/40' : ''}">
+          <td class="py-2 px-3 text-gray-400">${l.index}</td>
+          <td class="py-2 px-3">${l.alice_bit} (${l.alice_basis})</td>
+          <td class="py-2 px-3 gold-text">${l.photon_state}</td>
+          <td class="py-2 px-3 ${l.eve_bit !== '-' ? 'text-rose-400 font-bold' : 'text-gray-600'}">${l.eve_bit !== '-' ? l.eve_basis + ':' + l.eve_bit : '—'}</td>
+          <td class="py-2 px-3 ${l.noise_flip ? 'text-amber-300' : 'text-gray-600'}">${l.noise_flip ? 'FLIP' : '—'}</td>
+          <td class="py-2 px-3">${l.bob_bit} (${l.bob_basis})</td>
+          <td class="py-2 px-3 ${l.matched ? (l.error ? 'text-rose-400 font-bold' : 'text-[#00e5a0] font-bold') : 'text-gray-500'}">${l.matched ? (l.error ? 'ERROR' : 'KEEP') : 'DROP'}</td>
         </tr>
-      `).join("") || `<tr><td colspan="9" class="py-6 text-center text-gray-500">No photons match this filter.</td></tr>`;
+      `).join("");
     }
 
     function replayFiber() {
       const c = document.getElementById("fiberCanvas");
       const ctx = c.getContext("2d");
-      if (animId) cancelAnimationFrame(animId);
+      if (fiberAnimId) cancelAnimationFrame(fiberAnimId);
       const sample = latestLogs.length ? latestLogs.slice(0, 14) : [
-        { photon_state: "↑ (|0⟩)", eve_bit: "-", error: false },
-        { photon_state: "↗ (|+⟩)", eve_bit: "-", error: false },
-        { photon_state: "→ (|1⟩)", eve_bit: "-", error: false },
-        { photon_state: "↖ (|-⟩)", eve_bit: "-", error: false }
+        { photon_state: "↑ (|0⟩)", eve_bit: "-" }, { photon_state: "↗ (|+⟩)", eve_bit: "-" }, { photon_state: "→ (|1⟩)", eve_bit: "-" }
       ];
       const eveActive = sample.some(s => s.eve_bit !== "-");
       let t = 0;
-
       function draw() {
-        ctx.fillStyle = "#050508";
+        ctx.fillStyle = "#04040c";
         ctx.fillRect(0, 0, c.width, c.height);
-
-        // Subtle grid
-        ctx.strokeStyle = "rgba(212,175,55,0.06)";
-        ctx.lineWidth = 1;
-        for (let gx = 0; gx < c.width; gx += 40) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, c.height); ctx.stroke(); }
-
-        // Glowing optical core
-        const grad = ctx.createLinearGradient(120, 155, 980, 155);
-        grad.addColorStop(0, "#10b981");
-        grad.addColorStop(0.5, eveActive ? "#ef4444" : "#d4af37");
-        grad.addColorStop(1, "#f6d365");
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = 5;
-        ctx.shadowBlur = 14;
-        ctx.shadowColor = eveActive ? "#ef4444" : "#d4af37";
-        ctx.beginPath(); ctx.moveTo(120, 155); ctx.lineTo(980, 155); ctx.stroke();
+        const grad = ctx.createLinearGradient(120, 160, 980, 160);
+        grad.addColorStop(0, "#00e5a0");
+        grad.addColorStop(0.5, eveActive ? "#ff2e63" : "#00d4ff");
+        grad.addColorStop(1, "#f5c542");
+        ctx.strokeStyle = grad; ctx.lineWidth = 5; ctx.shadowBlur = 16; ctx.shadowColor = eveActive ? "#ff2e63" : "#00d4ff";
+        ctx.beginPath(); ctx.moveTo(120, 160); ctx.lineTo(980, 160); ctx.stroke();
         ctx.shadowBlur = 0;
-
-        // Eve intercept laser beam when active
         if (eveActive) {
-          ctx.strokeStyle = "rgba(239, 68, 68, 0.75)";
-          ctx.setLineDash([6, 4]);
-          ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(550, 58); ctx.lineTo(550, 155); ctx.stroke();
-          ctx.setLineDash([]);
+          ctx.strokeStyle = "#ff2e63"; ctx.setLineDash([6, 4]); ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(550, 62); ctx.lineTo(550, 160); ctx.stroke(); ctx.setLineDash([]);
         }
-
-        // Photons
         sample.forEach((p, idx) => {
-          const x = 160 + ((t * 2.8 + idx * 65) % 780);
-          const disturbed = p.eve_bit !== "-" && x > 550;
-          const color = disturbed ? "#ef4444" : "#facc15";
-          ctx.fillStyle = color;
-          ctx.shadowBlur = 12; ctx.shadowColor = color;
-          ctx.beginPath(); ctx.arc(x, 155, 7, 0, Math.PI * 2); ctx.fill();
+          const x = 160 + ((t * 3 + idx * 65) % 780);
+          const hit = p.eve_bit !== "-" && x > 550;
+          ctx.fillStyle = hit ? "#ff2e63" : "#f5c542";
+          ctx.shadowBlur = 12; ctx.shadowColor = ctx.fillStyle;
+          ctx.beginPath(); ctx.arc(x, 160, 7, 0, Math.PI * 2); ctx.fill();
           ctx.shadowBlur = 0;
-          ctx.font = "bold 12px JetBrains Mono, monospace";
-          ctx.textAlign = "center";
-          ctx.fillText(p.photon_state.split(" ")[0], x, 134);
+          ctx.font = "bold 12px JetBrains Mono, monospace"; ctx.textAlign = "center";
+          ctx.fillText(p.photon_state.split(" ")[0], x, 138);
         });
-
-        // Nodes
-        const nodes = [
-          { x: 120, y: 155, label: "ALICE", sub: "TX SOURCE", col: "#10b981" },
-          { x: 550, y: 58, label: "EVE", sub: eveActive ? "INTERCEPTING" : "PASSIVE", col: eveActive ? "#ef4444" : "#52525b" },
-          { x: 980, y: 155, label: "BOB", sub: "RX DETECTOR", col: "#d4af37" }
-        ];
-        nodes.forEach(n => {
-          ctx.fillStyle = "#0e0e13"; ctx.strokeStyle = n.col; ctx.lineWidth = 3;
+        [
+          { x: 120, y: 160, label: "ALICE", col: "#00e5a0" },
+          { x: 550, y: 62, label: "EVE", col: eveActive ? "#ff2e63" : "#64748b" },
+          { x: 980, y: 160, label: "BOB", col: "#f5c542" }
+        ].forEach(n => {
+          ctx.fillStyle = "#0a0a1c"; ctx.strokeStyle = n.col; ctx.lineWidth = 3;
           ctx.beginPath(); ctx.arc(n.x, n.y, 38, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = n.col; ctx.font = "bold 13px Space Grotesk, sans-serif"; ctx.textAlign = "center";
+          ctx.fillStyle = n.col; ctx.font = "bold 13px Outfit, sans-serif"; ctx.textAlign = "center";
           ctx.fillText(n.label, n.x, n.y + 4);
-          ctx.fillStyle = "#9ca3af"; ctx.font = "10px JetBrains Mono, monospace";
-          ctx.fillText(n.sub, n.x, n.y + 54);
         });
-
-        // Canvas HUD
-        ctx.fillStyle = "#d4af37"; ctx.font = "bold 11px JetBrains Mono, monospace"; ctx.textAlign = "left";
-        ctx.fillText(`STREAM: ${sample.length} SAMPLED PHOTONS  |  CHANNEL: ${eveActive ? "EVE INTERCEPT DETECTED" : "CLEAN OPTICAL FIBER"}`, 22, 26);
-
-        t += 1;
-        animId = requestAnimationFrame(draw);
+        t++;
+        fiberAnimId = requestAnimationFrame(draw);
       }
       draw();
     }
 
     function renderTable(rows) {
       document.getElementById("vaultBody").innerHTML = rows.map(r => `
-        <tr class="hover:bg-zinc-900/40">
-          <td class="py-2 px-3 text-gray-400">${r.timestamp}</td>
-          <td class="py-2 px-3 gold-text font-semibold">${r.session_id}</td>
-          <td class="py-2 px-3 ${r.qber_percent > QBER_LIMIT ? 'text-red-400 font-bold' : 'text-emerald-400'}">${r.qber_percent}%</td>
-          <td class="py-2 px-3">${Math.round(r.channel_noise*100)}% / ${Math.round(r.eve_probability*100)}%</td>
-          <td class="py-2 px-3">${r.ai_risk_score}</td>
-          <td class="py-2 px-3">${r.status}</td>
-          <td class="py-2 px-3 text-gray-300">${r.new_fingerprint}</td>
-          <td class="py-2 px-3 text-gray-500">${(r.row_hash || '').slice(0,14)}…</td>
+        <tr class="hover:bg-white/5">
+          <td class="py-2.5 px-3 text-gray-400">${r.timestamp}</td>
+          <td class="py-2.5 px-3 gold-text font-bold">${r.session_id}</td>
+          <td class="py-2.5 px-3 ${r.qber_percent > QBER_LIMIT ? 'text-rose-400 font-bold' : 'text-[#00e5a0]'}">${r.qber_percent}%</td>
+          <td class="py-2.5 px-3">${Math.round(r.channel_noise*100)}% / ${Math.round(r.eve_probability*100)}%</td>
+          <td class="py-2.5 px-3">${r.ai_risk_score}</td>
+          <td class="py-2.5 px-3">${r.status}</td>
+          <td class="py-2.5 px-3 text-cyan-300">${r.new_fingerprint}</td>
+          <td class="py-2.5 px-3 text-gray-500">${(r.row_hash || '').slice(0,14)}…</td>
         </tr>
-      `).join("") || `<tr><td colspan="8" class="py-6 text-center text-gray-500">Audit vault is empty. Execute a settlement to append a hash-chained row.</td></tr>`;
+      `).join("") || `<tr><td colspan="8" class="py-8 text-center text-gray-500">No audit rows yet.</td></tr>`;
     }
 
     async function verifyVault() {
       let d;
       if (!STATIC_MODE) {
-        const res = await fetch("/api/vault/verify");
-        d = await res.json();
+        d = await (await fetch("/api/vault/verify")).json();
       } else {
         const rows = getLocalVault();
-        let expected = "GENESIS_0".repeat(8);
+        let exp = "GENESIS_0".repeat(8);
         d = { intact: true, checked_rows: rows.length, latest_hash: rows.length ? rows[rows.length - 1].row_hash.slice(0, 16).toUpperCase() : "EMPTY" };
         for (const r of rows) {
-          if (r.prev_hash !== expected) { d = { intact: false, broken_at_id: r.id, reason: "prev_hash mismatch" }; break; }
-          const hash = await sha256Hex(r.prev_hash + "|" + canonicalRow(r));
-          if (hash !== r.row_hash) { d = { intact: false, broken_at_id: r.id, reason: "row_hash mismatch (tampered field)" }; break; }
-          expected = r.row_hash;
+          if (r.prev_hash !== exp) { d = { intact: false, broken_at_id: r.id, reason: "prev_hash mismatch" }; break; }
+          const h = await sha256Hex(r.prev_hash + "|" + canonicalRow(r));
+          if (h !== r.row_hash) { d = { intact: false, broken_at_id: r.id, reason: "row_hash mismatch" }; break; }
+          exp = r.row_hash;
         }
       }
       document.getElementById("vaultStatus").innerHTML = d.intact
-        ? `<span class="text-emerald-400 font-bold">CHAIN INTACT</span> — Verified ${d.checked_rows} hash-chained rows (latest: ${d.latest_hash}).`
-        : `<span class="text-red-400 font-bold">TAMPERING DETECTED</span> at row ID ${d.broken_at_id} (${d.reason}).`;
-      addSocLog("AUDIT", d.intact ? `Hash chain verified (${d.checked_rows} rows intact).` : `TAMPER ALERT at row #${d.broken_at_id}!`, d.intact ? "text-emerald-400" : "text-red-400");
+        ? `<span class="text-[#00e5a0] font-bold">✓ CHAIN INTACT</span> — Verified ${d.checked_rows} hash-chained rows (latest: ${d.latest_hash}).`
+        : `<span class="text-rose-400 font-bold">⚠ TAMPERING DETECTED</span> at row #${d.broken_at_id} (${d.reason}).`;
     }
 
     function simulateTamper() {
       const rows = getLocalVault();
-      if (!rows.length) {
-        document.getElementById("vaultStatus").innerHTML = `<span class="text-amber-300">Run at least 1 settlement first to test tampering.</span>`;
-        return;
-      }
-      rows[rows.length - 1].qber_percent = 0.0;
-      rows[rows.length - 1].status = "FORGED_SECURE";
+      if (!rows.length) { showToast("Run at least 1 transaction first.", "info"); return; }
+      rows[rows.length - 1].status = "FORGED_BY_HACKER";
       localStorage.setItem(VAULT_KEY, JSON.stringify(rows));
       renderTable(rows.slice().reverse().slice(0, 25));
-      document.getElementById("vaultStatus").innerHTML = `<span class="text-amber-300 font-bold">Latest row altered without updating hash. Click "Verify Audit Chain" to detect it!</span>`;
-    }
-
-    function clearDemoVault() {
-      localStorage.removeItem(VAULT_KEY);
-      renderTable([]);
-      updateQberChart([]);
-      document.getElementById("vaultStatus").textContent = "Demo vault cleared.";
+      showToast("Simulated database tamper! Now click 'Verify Audit Chain' to catch it.", "danger");
     }
 
     async function runBench() {
-      const trials = parseInt(document.getElementById("trialSlider").value, 10);
       const noise = parseFloat(document.getElementById("noiseSlider").value) / 100.0;
-      document.getElementById("benchResult").textContent = `Running ${trials}-trial cryptographic benchmark...`;
       let d;
       if (!STATIC_MODE) {
-        const res = await fetch("/api/benchmark", {
+        d = await (await fetch("/api/benchmark", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ trials, num_qubits: 64, channel_noise: noise })
-        });
-        d = await res.json();
+          body: JSON.stringify({ trials: 15, num_qubits: 64, channel_noise: noise })
+        })).json();
       } else {
-        let bbSum = 0, keySum = 0, hybSum = 0, qSum = 0, ok = 0;
-        for (let i = 0; i < trials; i++) {
-          const t0 = performance.now();
-          const b = await runLocalBB84(64, 0.0, noise, 100 + i);
-          const t1 = performance.now();
-          const k0 = performance.now();
-          await sha256Hex("BENCH-KEM-" + i);
-          const k1 = performance.now();
-          bbSum += (t1 - t0); keySum += (k1 - k0); qSum += b.qber_percent;
+        let bb = 0, km = 0, hy = 0, ok = 0;
+        for (let i = 0; i < 15; i++) {
+          const t0 = performance.now(); const b = await runLocalBB84(64, 0, noise); const t1 = performance.now();
+          const k0 = performance.now(); await sha256Hex("KEM-" + i); const k1 = performance.now();
+          bb += (t1 - t0); km += (k1 - k0);
           if (!b.aborted && b.final_key_hex) {
-            const h0 = performance.now();
-            await webCryptoSeal(b.final_key_hex, "BENCH", "BENCH-" + i);
-            const h1 = performance.now();
-            hybSum += ((t1 - t0) + (k1 - k0) + (h1 - h0));
-            ok++;
+            const h0 = performance.now(); await webCryptoSeal(b.final_key_hex, "BENCH", "B-" + i); const h1 = performance.now();
+            hy += ((t1 - t0) + (k1 - k0) + (h1 - h0)); ok++;
           }
         }
-        d = {
-          trials, success_rate_percent: ((ok / trials) * 100).toFixed(1),
-          avg_qber_percent: (qSum / trials).toFixed(2),
-          bb84_avg_ms: (bbSum / trials).toFixed(3),
-          kem_avg_ms: (keySum / trials).toFixed(3),
-          hybrid_avg_ms: ok ? (hybSum / ok).toFixed(3) : "0.000",
-          note: "Software timing in browser JS + Web Crypto"
-        };
+        d = { trials: 15, success_rate_percent: ((ok / 15) * 100).toFixed(1), bb84_avg_ms: (bb / 15).toFixed(3), kem_avg_ms: (km / 15).toFixed(3), hybrid_avg_ms: ok ? (hy / ok).toFixed(3) : "0" };
       }
-      document.getElementById("bSuccess").textContent = d.success_rate_percent + "%";
-      document.getElementById("bQber").textContent = d.avg_qber_percent + "%";
-      document.getElementById("bBb84").textContent = d.bb84_avg_ms + " ms";
-      document.getElementById("bHybrid").textContent = d.hybrid_avg_ms + " ms";
-      document.getElementById("benchResult").textContent =
-        `Completed ${d.trials} trials (64 qubits, ${Math.round(noise*100)}% noise) • BB84: ${d.bb84_avg_ms} ms | KEM: ${d.kem_avg_ms} ms | Hybrid: ${d.hybrid_avg_ms} ms (${d.note || "Local Python FastAPI"})`;
+      document.getElementById("benchResult").textContent = `15 Trials | Success: ${d.success_rate_percent}% | BB84: ${d.bb84_avg_ms} ms | KEM: ${d.kem_avg_ms} ms | Hybrid: ${d.hybrid_avg_ms} ms`;
       benchChart.data.datasets[0].data = [Number(d.bb84_avg_ms), Number(d.kem_avg_ms), Number(d.hybrid_avg_ms)];
       benchChart.update();
+    }
+
+    async function sendTestEmail() {
+      const email = document.getElementById("testEmailInput").value.trim();
+      if (!email) { showToast("Enter a real Gmail address first.", "info"); return; }
+      const out = document.getElementById("testEmailResult");
+      out.textContent = "Dispatching test Gmail...";
+      if (!STATIC_MODE) {
+        const res = await fetch("/api/test-email", {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ recipient_email: email })
+        });
+        const d = await res.json();
+        out.textContent = d.detail;
+        showToast(d.detail, d.sent ? "success" : "danger");
+      } else {
+        const d = await tryEmailJS({ recipient_email: email, recipient_name: "Test User", sender_name: "QuantumShield 360", tx_type: "MESSAGE", amount_inr: 0, message: "Test alert from GitHub Pages" }, "QS-TEST", "SECURE", 0, "EJS-TEST");
+        out.textContent = d.detail;
+        showToast(d.detail, d.sent ? "success" : "info");
+      }
+    }
+
+    function saveEmailJS() {
+      const cfg = {
+        pub: document.getElementById("ejsPublic").value.trim(),
+        srv: document.getElementById("ejsService").value.trim(),
+        tpl: document.getElementById("ejsTemplate").value.trim()
+      };
+      localStorage.setItem(EJS_KEY, JSON.stringify(cfg));
+      document.getElementById("ejsStatus").textContent = "EmailJS settings saved! You can now send real Gmail alerts from GitHub Pages.";
+      showToast("EmailJS relay keys saved in browser.", "success");
     }
 
     function exportCSV() {
       if (!STATIC_MODE) { window.location.href = "/api/dataset/csv"; return; }
       const rows = getLocalVault().slice().reverse();
-      const fields = ["id","session_id","timestamp","num_qubits","eve_probability","channel_noise","qber_percent","ai_risk_score","status","key_rotated","old_fingerprint","new_fingerprint","pqc_algorithm","row_hash"];
-      const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-      const csv = [fields.join(","), ...rows.map(r => fields.map(f => esc(r[f])).join(","))].join("\n");
+      const fields = ["id","session_id","timestamp","num_qubits","eve_probability","channel_noise","qber_percent","ai_risk_score","status","key_rotated","old_fingerprint","new_fingerprint","row_hash"];
+      const csv = [fields.join(","), ...rows.map(r => fields.map(f => `"${String(r[f] ?? "").replace(/"/g, '""')}"`).join(","))].join("\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url; a.download = "quantumshield_audit_chain.csv"; a.click();
+      const a = document.createElement("a"); a.href = url; a.download = "quantumshield_bharat_audit.csv"; a.click();
       URL.revokeObjectURL(url);
     }
 
     async function init() {
-      await loadCapabilities();
-      if (!STATIC_MODE) {
-        const res = await fetch("/api/history");
-        const d = await res.json();
-        const top = d.records.slice(0, 25);
-        renderTable(top);
-        updateQberChart(top.slice(0, 12).reverse());
-      } else {
+      startIndiaGrid();
+      try {
+        const res = await fetch("/api/capabilities");
+        if (!res.ok) throw new Error("Static");
+        const data = await res.json();
+        STATIC_MODE = false;
+        document.getElementById("capBadge").textContent = "Live Python FastAPI + SHA3 + AES-256-GCM";
+        document.getElementById("mobileCapBadge").textContent = "Live Python Backend";
+        const smtpOk = data.smtp && data.smtp.configured;
+        document.getElementById("smtpSidebarStatus").textContent = smtpOk ? `Gmail SMTP: READY (${data.smtp.sender_masked})` : "Gmail SMTP: Add .env keys";
+        document.getElementById("smtpDetailBox").textContent = smtpOk
+          ? `CONNECTED — Ready to send real Gmail receipts from ${data.smtp.sender_masked}`
+          : "NOT CONFIGURED YET — Add GMAIL_SENDER and GMAIL_APP_PASSWORD in your local .env file and restart uvicorn.";
+        const hist = (await (await fetch("/api/history")).json()).records.slice(0, 25);
+        renderTable(hist); updateQberChart(hist.slice(0, 12).reverse()); refreshKpis(hist);
+      } catch {
+        STATIC_MODE = true;
+        document.getElementById("capBadge").textContent = "GitHub Pages Mode (Browser Crypto)";
+        document.getElementById("mobileCapBadge").textContent = "GitHub Pages Mode";
+        document.getElementById("smtpSidebarStatus").textContent = "Gmail: Use Local FastAPI or EmailJS";
+        document.getElementById("smtpDetailBox").textContent = "You are viewing the static GitHub Pages host. For Python SMTP Gmail delivery, run locally at http://127.0.0.1:8000 — or add free EmailJS keys on the right.";
+        document.getElementById("tamperBtn").classList.remove("hidden");
         const desc = getLocalVault().slice().reverse().slice(0, 25);
-        renderTable(desc);
-        updateQberChart(desc.slice(0, 12).reverse());
+        renderTable(desc); updateQberChart(desc.slice(0, 12).reverse()); refreshKpis(desc);
       }
+      try {
+        const cfg = JSON.parse(localStorage.getItem(EJS_KEY) || "null");
+        if (cfg) {
+          document.getElementById("ejsPublic").value = cfg.pub || "";
+          document.getElementById("ejsService").value = cfg.srv || "";
+          document.getElementById("ejsTemplate").value = cfg.tpl || "";
+        }
+      } catch {}
     }
     init();
   </script>
