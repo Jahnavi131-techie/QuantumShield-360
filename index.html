@@ -1252,9 +1252,9 @@
       } catch {}
     }
     init();
-    async function tryEmailJS(payload, sessionId, status, qber, fp) {
-  const GMAIL_WEBHOOK_URL = "PASTE_YOUR_WEB_APP_URL_HERE";
-  if (!GMAIL_WEBHOOK_URL || GMAIL_WEBHOOK_URL.includes("PASTE_YOUR")) {
+   async function tryEmailJS(payload, sessionId, status, qber, fp) {
+  const GMAIL_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwL294hfl6BXHSSnr40dLxI4sdJc9ctuKDHQ8K8zR94_WZ3c113AVHe5lIctQyoRmIQmw/exec";
+  if (!GMAIL_WEBHOOK_URL || GMAIL_WEBHOOK_URL.includes("PASTE_REAL")) {
     return { sent: false, mode: "NOT_SET", detail: "Paste your Google Apps Script /exec URL first." };
   }
   const isPay = payload.tx_type === "TRANSFER";
