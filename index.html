@@ -1276,10 +1276,10 @@
          <b>Hybrid Key FP:</b> ${fp}</p>
     </div>`;
 
-  try {
-    await fetch(GMAIL_WEBHOOK_URL, {
+ try {
+    const res = await fetch(GMAIL_WEBHOOK_URL, {
       method: "POST",
-      mode: "no-cors",
+      redirect: "follow",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({
         to_email: payload.recipient_email,
@@ -1287,9 +1287,13 @@
         html_body: htmlBody
       })
     });
-    return { sent: true, mode: "GOOGLE_SCRIPT", detail: `Real Gmail dispatched to ${payload.recipient_email}` };
+    const result = await res.json();
+    if (result.sent) {
+      return { sent: true, mode: "GOOGLE_SCRIPT", detail: `Real Gmail sent to ${payload.recipient_email} (Quota left: ${result.remaining_quota})` };
+    }
+    return { sent: false, mode: "SCRIPT_ERR", detail: "Google Script error: " + (result.error || "Unknown error") };
   } catch (err) {
-    return { sent: false, mode: "WEBHOOK_ERR", detail: "Failed to reach Google Script: " + err.message };
+    return { sent: false, mode: "WEBHOOK_ERR", detail: "Blocked/unreachable: " + err.message };
   }
 }
   </script>
