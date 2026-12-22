@@ -26,12 +26,12 @@
         <div class="w-10 h-10 rounded-xl bg-amber-500/15 gold-border flex items-center justify-center gold-text font-black text-lg">QS</div>
         <div>
           <h1 class="text-xl md:text-2xl font-bold gold-text tracking-wide">QUANTUMSHIELD 360</h1>
-          <p class="text-[11px] text-gray-400">Sovereign Intelligence Edition • BB84 + HKDF + AES-256-GCM • SHA3-256 Hash-Chained Vault</p>
+          <p class="text-[11px] text-gray-400">Sovereign Intelligence Edition • BB84 + HKDF + AES-256-GCM • Hash-Chained Audit Vault</p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <span id="capBadge" class="px-3 py-1 text-xs rounded-full bg-amber-950/60 gold-text gold-border">Loading...</span>
-        <a href="/api/dataset/csv" class="px-3 py-1.5 text-xs rounded-lg bg-zinc-800 hover:bg-zinc-700 gold-border text-gray-200 font-medium">Export CSV</a>
+        <span id="capBadge" class="px-3 py-1 text-xs rounded-full bg-amber-950/60 gold-text gold-border">Checking mode...</span>
+        <button onclick="exportCSV()" class="px-3 py-1.5 text-xs rounded-lg bg-zinc-800 hover:bg-zinc-700 gold-border text-gray-200 font-medium">Export CSV</button>
       </div>
     </header>
 
@@ -139,7 +139,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-sm font-bold gold-text uppercase tracking-wider">Quantum Digital Twin (Alice → Eve → Bob)</h2>
-          <p class="text-xs text-gray-400">Live animated optical fiber visualization driven directly by backend photon states.</p>
+          <p class="text-xs text-gray-400">Live animated optical fiber visualization driven directly by photon states.</p>
         </div>
         <button onclick="replayFiber()" class="px-4 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-black font-bold text-xs">Replay Photon Stream</button>
       </div>
@@ -156,7 +156,7 @@
     <!-- TAB 3: BB84 EXPLORER -->
     <div id="tab-bb84" class="hidden card p-5 space-y-3 overflow-x-auto">
       <h2 class="text-sm font-bold gold-text uppercase tracking-wider">BB84 Photon-by-Photon Protocol Explorer</h2>
-      <p class="text-xs text-gray-400">Shows the latest run from <code>core/bb84_engine.py</code> (first 40 photons).</p>
+      <p class="text-xs text-gray-400">Shows the latest run (first 40 photons).</p>
       <table class="w-full text-left text-xs font-mono">
         <thead class="text-gray-400 border-b border-zinc-800">
           <tr>
@@ -176,7 +176,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-sm font-bold gold-text uppercase tracking-wider">Cryptographic Benchmarking Laboratory</h2>
-          <p class="text-xs text-gray-400">Compares simulated BB84 execution, KEM stub/liboqs, and HKDF hybrid derivation latency.</p>
+          <p class="text-xs text-gray-400">Compares simulated BB84 execution, key step, and hybrid AES-GCM derivation latency.</p>
         </div>
         <button onclick="runBench()" class="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-black font-bold text-xs">Run 10-Trial Benchmark</button>
       </div>
@@ -190,7 +190,7 @@
     <div id="tab-vault" class="hidden card p-5 space-y-4 overflow-x-auto">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-sm font-bold gold-text uppercase tracking-wider">Sovereign Hindsight Audit Vault (SHA3-256 Hash-Chained)</h2>
+          <h2 class="text-sm font-bold gold-text uppercase tracking-wider">Sovereign Hindsight Audit Vault (Hash-Chained)</h2>
           <p id="vaultStatus" class="text-xs text-gray-400">Encrypted ciphertext storage with linked row hashes.</p>
         </div>
         <button onclick="verifyVault()" class="px-4 py-2 rounded-lg bg-emerald-800/70 hover:bg-emerald-700 border border-emerald-500/50 text-xs font-bold text-emerald-100">Verify Audit Chain</button>
@@ -210,6 +210,9 @@
   </div>
 
   <script>
+    const QBER_LIMIT = 11.0;
+    const VAULT_KEY = "qs360_vault_v1";
+    let STATIC_MODE = false;
     let latestLogs = [];
     let animId = null;
 
@@ -241,7 +244,7 @@
     const benchChart = new Chart(document.getElementById("benchChart"), {
       type: "bar",
       data: {
-        labels: ["BB84 Sim (ms)", "KEM / PQC (ms)", "Hybrid Total (ms)"],
+        labels: ["BB84 Sim (ms)", "KEM / Key Step (ms)", "Hybrid Total (ms)"],
         datasets: [{ label: "Average Latency (ms)", data: [0, 0, 0], backgroundColor: ["#10b981", "#d4af37", "#f59e0b"] }]
       },
       options: {
@@ -251,28 +254,202 @@
       }
     });
 
+    // ---- Browser Demo Crypto & BB84 Engine (for GitHub Pages static hosting) ----
+    function makeRng(seed) {
+      if (seed === null || Number.isNaN(seed)) return () => Math.random();
+      let a = seed >>> 0;
+      return () => {
+        a |= 0; a = a + 0x6D2B79F5 | 0;
+        let t = Math.imul(a ^ a >>> 15, 1 | a);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+
+    async function sha256Hex(str) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function bytesToB64(bytes) {
+      let s = "";
+      for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+      return btoa(s);
+    }
+
+    function photonLabel(bit, basis) {
+      if (basis === "+") return bit === 0 ? "↑ (|0⟩)" : "→ (|1⟩)";
+      return bit === 0 ? "↗ (|+⟩)" : "↖ (|-⟩)";
+    }
+
+    async function runLocalBB84(numQubits, eveProb, noiseProb, seed) {
+      const rng = makeRng(seed);
+      const logs = [];
+      const siftedBits = [];
+      let errors = 0, noiseEvents = 0;
+
+      for (let i = 0; i < numQubits; i++) {
+        const aliceBit = rng() < 0.5 ? 0 : 1;
+        const aliceBasis = rng() < 0.5 ? "+" : "×";
+        let txBit = aliceBit, txBasis = aliceBasis;
+        let eveBasis = "-", eveBit = "-";
+
+        if (rng() < eveProb) {
+          eveBasis = rng() < 0.5 ? "+" : "×";
+          eveBit = (eveBasis === txBasis) ? txBit : (rng() < 0.5 ? 0 : 1);
+          txBit = eveBit; txBasis = eveBasis;
+        }
+        const noiseFlip = rng() < noiseProb;
+        if (noiseFlip) { txBit = 1 - txBit; noiseEvents++; }
+
+        const bobBasis = rng() < 0.5 ? "+" : "×";
+        const bobBit = (bobBasis === txBasis) ? txBit : (rng() < 0.5 ? 0 : 1);
+        const matched = (aliceBasis === bobBasis);
+        let isErr = false;
+        if (matched) {
+          siftedBits.push(bobBit);
+          if (aliceBit !== bobBit) { errors++; isErr = true; }
+        }
+        logs.push({
+          index: i + 1, alice_bit: aliceBit, alice_basis: aliceBasis,
+          photon_state: photonLabel(aliceBit, aliceBasis),
+          eve_basis: eveBasis, eve_bit: eveBit, noise_flip: noiseFlip,
+          bob_basis: bobBasis, bob_bit: bobBit, matched, error: isErr
+        });
+      }
+
+      const qber = siftedBits.length ? Number(((errors / siftedBits.length) * 100).toFixed(2)) : 0;
+      const aborted = qber > QBER_LIMIT || siftedBits.length === 0;
+      const finalKeyHex = aborted ? "" : await sha256Hex(siftedBits.join(""));
+      return { num_qubits: numQubits, sifted_key_length: siftedBits.length, errors, noise_events: noiseEvents, qber_percent: qber, aborted, final_key_hex: finalKeyHex, logs };
+    }
+
+    function evalThreatLocal(qber, errors, eveProb) {
+      let score = Math.min(100, Math.floor((qber / 25.0) * 75));
+      if (errors > 0) score = Math.min(100, score + 8);
+      if (eveProb > 0 && qber > QBER_LIMIT) score = Math.max(score, 85);
+      if (qber > QBER_LIMIT) return { score, verdict: "CRITICAL: QBER Exceeded Threshold — Potential Interception or Severe Noise" };
+      if (qber >= 5.0) return { score, verdict: "WARNING: Elevated QBER — Monitor Channel Integrity" };
+      return { score, verdict: "CLEAR: Channel QBER Within Acceptable Bound" };
+    }
+
+    async function webCryptoSeal(keyHex, plaintext, sessionId) {
+      const keyMat = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(keyHex + "|JS-PQC-STUB|" + sessionId));
+      const key = await crypto.subtle.importKey("raw", keyMat, "AES-GCM", false, ["encrypt", "decrypt"]);
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const aad = new TextEncoder().encode(sessionId);
+      const ctBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: aad }, key, new TextEncoder().encode(plaintext));
+      const ptBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv, additionalData: aad }, key, ctBuf);
+      const fp = (await sha256Hex(bytesToB64(new Uint8Array(keyMat)))).slice(0, 16).toUpperCase();
+      return { ct: bytesToB64(new Uint8Array(ctBuf)), nonce: bytesToB64(iv), pt: new TextDecoder().decode(ptBuf), fp };
+    }
+
+    function getLocalVault() {
+      try { return JSON.parse(localStorage.getItem(VAULT_KEY) || "[]"); } catch { return []; }
+    }
+
+    function canonicalRow(r) {
+      return JSON.stringify({
+        session_id: r.session_id, timestamp: r.timestamp, ciphertext_b64: r.ciphertext_b64,
+        num_qubits: r.num_qubits, eve_probability: r.eve_probability, channel_noise: r.channel_noise,
+        qber_percent: r.qber_percent, ai_risk_score: r.ai_risk_score, status: r.status,
+        key_rotated: r.key_rotated, old_fingerprint: r.old_fingerprint, new_fingerprint: r.new_fingerprint,
+        pqc_algorithm: r.pqc_algorithm
+      });
+    }
+
+    function formatNow() {
+      const d = new Date();
+      return d.toISOString().replace("T", " ").slice(0, 19);
+    }
+
+    async function executeLocalTransmit(payload) {
+      const sessionId = "QS-" + Math.random().toString(16).slice(2, 10).toUpperCase();
+      const bb84 = await runLocalBB84(payload.num_qubits, payload.eve_probability, payload.channel_noise, payload.seed);
+      const ai = evalThreatLocal(bb84.qber_percent, bb84.errors, payload.eve_probability);
+      const oldFp = bb84.final_key_hex ? (await sha256Hex(bb84.final_key_hex)).slice(0, 16).toUpperCase() : "ABORTED_KEY";
+      let newFp = oldFp, ciphertext = null, nonce = null, decrypted = null, keyRotated = false, notification = null, status = "SECURE";
+
+      if (bb84.aborted) {
+        status = "BREACH_DETECTED";
+        notification = {
+          title: "SOC ALERT: QBER Threshold Exceeded!",
+          body: `QBER hit ${bb84.qber_percent}% (limit ${QBER_LIMIT}%). Key revoked.`
+        };
+        if (payload.auto_rotate) {
+          const rot = await runLocalBB84(payload.num_qubits, 0.0, payload.channel_noise, null);
+          if (!rot.aborted && rot.final_key_hex) {
+            const sealed = await webCryptoSeal(rot.final_key_hex, payload.message, sessionId + "-ROT");
+            ciphertext = sealed.ct; nonce = sealed.nonce; decrypted = sealed.pt; newFp = sealed.fp;
+            keyRotated = true; status = "ROTATED_AND_SECURED";
+            notification.body += ` Auto-rotated to new key ${newFp}.`;
+          }
+        }
+      } else {
+        const sealed = await webCryptoSeal(bb84.final_key_hex, payload.message, sessionId);
+        ciphertext = sealed.ct; nonce = sealed.nonce; decrypted = sealed.pt; newFp = sealed.fp;
+      }
+
+      const chain = getLocalVault();
+      const prevHash = chain.length ? chain[chain.length - 1].row_hash : "GENESIS_0".repeat(8);
+      const rec = {
+        id: chain.length + 1, session_id: sessionId, timestamp: formatNow(),
+        ciphertext_b64: ciphertext, nonce_b64: nonce,
+        num_qubits: payload.num_qubits, eve_probability: payload.eve_probability,
+        channel_noise: payload.channel_noise, qber_percent: bb84.qber_percent,
+        ai_risk_score: ai.score, status, key_rotated: keyRotated ? 1 : 0,
+        old_fingerprint: oldFp, new_fingerprint: newFp,
+        pqc_algorithm: "Browser-WebCrypto-SHA256-AESGCM", prev_hash: prevHash
+      };
+      rec.row_hash = await sha256Hex(prevHash + "|" + canonicalRow(rec));
+      chain.push(rec);
+      localStorage.setItem(VAULT_KEY, JSON.stringify(chain));
+
+      const desc = chain.slice().reverse().slice(0, 25);
+      return {
+        session_id: sessionId, bb84, ai, notification, key_rotated: keyRotated,
+        old_fingerprint: oldFp, new_fingerprint: newFp, ciphertext, decrypted_message: decrypted,
+        status, history: desc, chart_history: desc.slice(0, 12).reverse()
+      };
+    }
+
+    // ---- Shared UI & API Calls ----
     async function loadCapabilities() {
-      const res = await fetch("/api/capabilities");
-      const data = await res.json();
-      document.getElementById("capBadge").textContent = data.pqc.liboqs_available ? "Native ML-KEM / ML-DSA Active" : "Dev Mode: SHA3/AES-256-GCM + Sim BB84";
+      try {
+        const res = await fetch("/api/capabilities");
+        if (!res.ok) throw new Error("Static host");
+        const data = await res.json();
+        STATIC_MODE = false;
+        document.getElementById("capBadge").textContent = data.pqc.liboqs_available
+          ? "Native ML-KEM / ML-DSA Active"
+          : "Local FastAPI: SHA3/AES-256-GCM + Sim BB84";
+      } catch (e) {
+        STATIC_MODE = true;
+        document.getElementById("capBadge").textContent = "GitHub Pages Demo: JS BB84 + Web Crypto";
+      }
     }
 
     async function executeTransmit() {
       const seedRaw = document.getElementById("seedInput").value.trim();
       const payload = {
         message: document.getElementById("msgInput").value,
-        num_qubits: parseInt(document.getElementById("qubitSlider").value),
+        num_qubits: parseInt(document.getElementById("qubitSlider").value, 10),
         channel_noise: parseFloat(document.getElementById("noiseSlider").value) / 100.0,
         eve_probability: parseFloat(document.getElementById("eveSlider").value) / 100.0,
-        seed: seedRaw ? parseInt(seedRaw) : null,
+        seed: seedRaw ? parseInt(seedRaw, 10) : null,
         auto_rotate: document.getElementById("autoRotate").checked
       };
-      const res = await fetch("/api/transmit", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
-      });
-      const d = await res.json();
-      latestLogs = d.bb84.logs || [];
+      let d;
+      if (!STATIC_MODE) {
+        const res = await fetch("/api/transmit", {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+        });
+        d = await res.json();
+      } else {
+        d = await executeLocalTransmit(payload);
+      }
 
+      latestLogs = d.bb84.logs || [];
       document.getElementById("qberStat").textContent = d.bb84.qber_percent + "%";
       document.getElementById("siftedStat").textContent = d.bb84.sifted_key_length;
       document.getElementById("riskStat").textContent = d.ai.score + " / 100";
@@ -295,9 +472,13 @@
 
       renderTable(d.history);
       renderPhotons(latestLogs);
-      qberChart.data.labels = d.chart_history.map(r => r.session_id);
-      qberChart.data.datasets[0].data = d.chart_history.map(r => r.qber_percent);
-      qberChart.data.datasets[1].data = d.chart_history.map(() => 11);
+      updateQberChart(d.chart_history);
+    }
+
+    function updateQberChart(rows) {
+      qberChart.data.labels = rows.map(r => r.session_id);
+      qberChart.data.datasets[0].data = rows.map(r => r.qber_percent);
+      qberChart.data.datasets[1].data = rows.map(() => QBER_LIMIT);
       qberChart.update();
     }
 
@@ -330,23 +511,19 @@
       function draw() {
         ctx.fillStyle = "#060608";
         ctx.fillRect(0, 0, c.width, c.height);
-        // Fiber line
         ctx.strokeStyle = "rgba(212,175,55,0.45)";
         ctx.lineWidth = 4;
         ctx.beginPath(); ctx.moveTo(110, 130); ctx.lineTo(990, 130); ctx.stroke();
-        // Nodes
-        const nodes = [
+        [
           { x: 110, label: "ALICE", col: "#10b981" },
           { x: 550, label: "EVE", col: "#ef4444" },
           { x: 990, label: "BOB", col: "#d4af37" }
-        ];
-        nodes.forEach(n => {
+        ].forEach(n => {
           ctx.fillStyle = "#121216"; ctx.strokeStyle = n.col; ctx.lineWidth = 3;
           ctx.beginPath(); ctx.arc(n.x, 130, 34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.fillStyle = n.col; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center";
           ctx.fillText(n.label, n.x, 135);
         });
-        // Photons
         sample.forEach((p, idx) => {
           const x = 145 + ((t * 2.6 + idx * 75) % 810);
           const disturbed = p.eve_bit !== "-" && x > 550;
@@ -365,7 +542,7 @@
         <tr>
           <td class="py-2 pr-3 text-gray-400">${r.timestamp}</td>
           <td class="py-2 pr-3 gold-text">${r.session_id}</td>
-          <td class="py-2 pr-3 ${r.qber_percent > 11 ? 'text-red-400 font-bold' : 'text-emerald-400'}">${r.qber_percent}%</td>
+          <td class="py-2 pr-3 ${r.qber_percent > QBER_LIMIT ? 'text-red-400 font-bold' : 'text-emerald-400'}">${r.qber_percent}%</td>
           <td class="py-2 pr-3">${Math.round(r.channel_noise*100)}% / ${Math.round(r.eve_probability*100)}%</td>
           <td class="py-2 pr-3">${r.ai_risk_score}</td>
           <td class="py-2 pr-3">${r.status}</td>
@@ -376,32 +553,97 @@
     }
 
     async function verifyVault() {
-      const res = await fetch("/api/vault/verify");
-      const d = await res.json();
+      let d;
+      if (!STATIC_MODE) {
+        const res = await fetch("/api/vault/verify");
+        d = await res.json();
+      } else {
+        const rows = getLocalVault();
+        let expected = "GENESIS_0".repeat(8);
+        d = { intact: true, checked_rows: rows.length, latest_hash: rows.length ? rows[rows.length - 1].row_hash.slice(0, 16).toUpperCase() : "EMPTY" };
+        for (const r of rows) {
+          if (r.prev_hash !== expected) { d = { intact: false, broken_at_id: r.id, reason: "prev_hash mismatch" }; break; }
+          const hash = await sha256Hex(r.prev_hash + "|" + canonicalRow(r));
+          if (hash !== r.row_hash) { d = { intact: false, broken_at_id: r.id, reason: "row_hash mismatch" }; break; }
+          expected = r.row_hash;
+        }
+      }
       document.getElementById("vaultStatus").innerHTML = d.intact
         ? `<span class="text-emerald-400 font-bold">CHAIN INTACT</span> — Verified ${d.checked_rows} hash-chained rows (latest: ${d.latest_hash}).`
         : `<span class="text-red-400 font-bold">TAMPERING DETECTED</span> at row ID ${d.broken_at_id} (${d.reason}).`;
     }
 
     async function runBench() {
+      const noise = parseFloat(document.getElementById("noiseSlider").value) / 100.0;
       document.getElementById("benchResult").textContent = "Running 10-trial benchmark...";
-      const res = await fetch("/api/benchmark", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ trials: 10, num_qubits: 64, channel_noise: parseFloat(document.getElementById("noiseSlider").value) / 100.0 })
-      });
-      const d = await res.json();
+      let d;
+      if (!STATIC_MODE) {
+        const res = await fetch("/api/benchmark", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ trials: 10, num_qubits: 64, channel_noise: noise })
+        });
+        d = await res.json();
+      } else {
+        let bbSum = 0, keySum = 0, hybSum = 0, qSum = 0, ok = 0;
+        for (let i = 0; i < 10; i++) {
+          const t0 = performance.now();
+          const b = await runLocalBB84(64, 0.0, noise, 100 + i);
+          const t1 = performance.now();
+          const k0 = performance.now();
+          await sha256Hex("BENCH-KEM-" + i);
+          const k1 = performance.now();
+          bbSum += (t1 - t0); keySum += (k1 - k0); qSum += b.qber_percent;
+          if (!b.aborted && b.final_key_hex) {
+            const h0 = performance.now();
+            await webCryptoSeal(b.final_key_hex, "BENCH", "BENCH-" + i);
+            const h1 = performance.now();
+            hybSum += ((t1 - t0) + (k1 - k0) + (h1 - h0));
+            ok++;
+          }
+        }
+        d = {
+          trials: 10, success_rate_percent: (ok * 10).toFixed(2),
+          avg_qber_percent: (qSum / 10).toFixed(2),
+          bb84_avg_ms: (bbSum / 10).toFixed(3),
+          kem_avg_ms: (keySum / 10).toFixed(3),
+          hybrid_avg_ms: ok ? (hybSum / ok).toFixed(3) : "0.000",
+          note: "Browser JS + Web Crypto simulation timing"
+        };
+      }
       document.getElementById("benchResult").innerHTML =
         `<b>Trials:</b> ${d.trials} | <b>Success Rate:</b> ${d.success_rate_percent}% | <b>Avg QBER:</b> ${d.avg_qber_percent}% | ` +
-        `<b>BB84 Sim:</b> ${d.bb84_avg_ms} ms | <b>KEM:</b> ${d.kem_avg_ms} ms | <b>Hybrid Total:</b> ${d.hybrid_avg_ms} ms`;
-      benchChart.data.datasets[0].data = [d.bb84_avg_ms, d.kem_avg_ms, d.hybrid_avg_ms];
+        `<b>BB84 Sim:</b> ${d.bb84_avg_ms} ms | <b>Key Step:</b> ${d.kem_avg_ms} ms | <b>Hybrid Total:</b> ${d.hybrid_avg_ms} ms` +
+        (d.note ? ` <span class="text-gray-500">(${d.note})</span>` : "");
+      benchChart.data.datasets[0].data = [Number(d.bb84_avg_ms), Number(d.kem_avg_ms), Number(d.hybrid_avg_ms)];
       benchChart.update();
+    }
+
+    function exportCSV() {
+      if (!STATIC_MODE) { window.location.href = "/api/dataset/csv"; return; }
+      const rows = getLocalVault().slice().reverse();
+      const fields = ["id","session_id","timestamp","num_qubits","eve_probability","channel_noise","qber_percent","ai_risk_score","status","key_rotated","old_fingerprint","new_fingerprint","pqc_algorithm","row_hash"];
+      const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const csv = [fields.join(","), ...rows.map(r => fields.map(f => esc(r[f])).join(","))].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "quantumshield_audit_chain.csv"; a.click();
+      URL.revokeObjectURL(url);
     }
 
     async function init() {
       await loadCapabilities();
-      const res = await fetch("/api/history");
-      const d = await res.json();
-      renderTable(d.records.slice(0, 25));
+      if (!STATIC_MODE) {
+        const res = await fetch("/api/history");
+        const d = await res.json();
+        const top = d.records.slice(0, 25);
+        renderTable(top);
+        updateQberChart(top.slice(0, 12).reverse());
+      } else {
+        const desc = getLocalVault().slice().reverse().slice(0, 25);
+        renderTable(desc);
+        updateQberChart(desc.slice(0, 12).reverse());
+      }
     }
     init();
   </script>
