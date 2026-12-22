@@ -1253,7 +1253,7 @@
     }
     init();
    async function tryEmailJS(payload, sessionId, status, qber, fp) {
-  const GMAIL_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwL294hfl6BXHSSnr40dLxI4sdJc9ctuKDHQ8K8zR94_WZ3c113AVHe5lIctQyoRmIQmw/exec";
+  const GMAIL_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzwaSOAMcU3xOdoqM6RFNyzfyet47zafLelhl_njbZ0VA2PKyUF7HO_9IRVjNzSNuEnmw/exec";
   if (!GMAIL_WEBHOOK_URL || GMAIL_WEBHOOK_URL.includes("PASTE_REAL")) {
     return { sent: false, mode: "NOT_SET", detail: "Paste your Google Apps Script /exec URL first." };
   }
